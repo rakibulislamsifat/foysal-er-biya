@@ -1,9 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Heart, Send, MessageCircleHeart } from 'lucide-react';
 import { formatShortBanglaDate } from '../utils/countdown';
 import { RoyalCornerOrnaments } from './RoyalCornerOrnaments';
-import { DuaCardModal } from './DuaCardModal';
+
+const DuaCardModal = React.lazy(() =>
+  import('./DuaCardModal').then((m) => ({ default: m.DuaCardModal })),
+);
 
 export interface WishItem {
   id: string;
@@ -320,11 +323,15 @@ export const WishesSection: React.FC<WishesSectionProps> = ({ onWishPosted }) =>
         </div>
       </div>
 
-      {/* Royal Wedding Dua Card Popup */}
-      <DuaCardModal
-        wish={createdWishCard}
-        onClose={() => setCreatedWishCard(null)}
-      />
+      {/* Lazy-loaded Royal Wedding Dua Card Popup */}
+      {createdWishCard && (
+        <Suspense fallback={null}>
+          <DuaCardModal
+            wish={createdWishCard}
+            onClose={() => setCreatedWishCard(null)}
+          />
+        </Suspense>
+      )}
     </section>
   );
 };

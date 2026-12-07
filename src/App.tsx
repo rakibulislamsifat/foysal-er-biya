@@ -1,9 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { CountdownTimer } from './components/CountdownTimer';
 import { GarlandHeroStage } from './components/GarlandHeroStage';
 import { ProgressPreviewControls } from './components/ProgressPreviewControls';
-import { WishesSection } from './components/WishesSection';
 import { EnvelopeReveal } from './components/EnvelopeReveal';
 import {
   getCountdownState,
@@ -12,6 +11,10 @@ import {
   WEDDING_DATE_BN,
   WEDDING_FULL_DATE_BN,
 } from './utils/countdown';
+
+const WishesSection = React.lazy(() =>
+  import('./components/WishesSection').then((m) => ({ default: m.WishesSection })),
+);
 
 const FLOWER_EMOJIS = ['🌸', '🌺', '🌼', '🌹', '🌷', '🪷'];
 const DUA_COUNT_KEY = 'foysal-wedding-dua-count-v1';
@@ -148,14 +151,42 @@ export const App: React.FC = () => {
   const [duaCount, setDuaCount] = useState<number>(loadFallbackDuaCount);
 
   const hasCelebratedRef = useRef(false);
+  const serverOffsetRef = useRef(0);
 
   useEffect(() => {
     document.title = `ফয়সালের বিয়ে — ${WEDDING_DATE_BN}`;
   }, []);
 
+  // #4: Sync clock with HTTP server Date header to correct wrong device clocks
+  useEffect(() => {
+    let active = true;
+    const t0 = Date.now();
+    fetch('/', { method: 'HEAD', cache: 'no-store' })
+      .then((res) => {
+        const dateHeader = res.headers.get('date');
+        if (!active || !dateHeader) return;
+        const t1 = Date.now();
+        const serverMs = new Date(dateHeader).getTime();
+        if (Number.isFinite(serverMs)) {
+          const rttHalf = (t1 - t0) / 2;
+          const offset = serverMs + rttHalf - t1;
+          // Apply offset if drift is > 2 seconds
+          if (Math.abs(offset) > 2000) {
+            serverOffsetRef.current = offset;
+            setNowMs(Date.now() + offset);
+          }
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     const id = window.setInterval(() => {
-      setNowMs(Date.now());
+      setNowMs(Date.now() + serverOffsetRef.current);
     }, 1000);
     return () => window.clearInterval(id);
   }, []);
@@ -297,7 +328,9 @@ export const App: React.FC = () => {
           onResetToLive={handleResetToLive}
         />
 
-        <WishesSection onWishPosted={handleSendDua} />
+        <Suspense fallback={null}>
+          <WishesSection onWishPosted={handleSendDua} />
+        </Suspense>
       </div>
 
       {/* Royal Bangla Footer */}
