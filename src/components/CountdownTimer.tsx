@@ -90,9 +90,8 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
         </span>
       </div>
 
-      <motion.div
-        layout
-        className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs sm:text-sm font-semibold backdrop-blur-md shadow-lg transition-colors duration-300 ${
+      <div
+        className={`inline-flex min-h-[34px] items-center gap-2 rounded-full border px-4 py-1.5 text-xs sm:text-sm font-semibold backdrop-blur-md shadow-lg transition-colors duration-300 ${
           showWeddingDayBanner
             ? 'border-amber-300/70 bg-gradient-to-r from-amber-500/30 via-rose-600/30 to-amber-500/30 text-amber-100'
             : 'border-amber-400/35 bg-[#4A0814]/80 text-amber-200'
@@ -120,7 +119,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
             )}
           </>
         )}
-      </motion.div>
+      </div>
 
       <h1 className="mt-3 sm:mt-3.5 font-display text-3xl sm:text-5xl lg:text-[54px] font-bold leading-snug bg-gradient-to-r from-[#FFF7E6] via-[#FDE68A] to-[#FFF7E6] bg-clip-text text-transparent drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
         ফয়সালের বিয়ে
@@ -129,8 +128,8 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
         ১৫ জানুয়ারি, ২০২৭ • জুমাবার
       </p>
 
-      {/* Live Current Time */}
-      <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-amber-300/25 bg-[#2B060E]/70 px-3.5 py-1 text-xs sm:text-sm font-medium text-amber-100/90">
+      {/* Live Current Time — fixed height & tabular layout so video never shifts */}
+      <div className="mt-2 inline-flex min-h-[30px] items-center justify-center gap-1.5 rounded-full border border-amber-300/25 bg-[#2B060E]/70 px-3.5 py-1 text-[11px] sm:text-sm font-medium text-amber-100/90 whitespace-nowrap">
         <Clock className="h-3.5 w-3.5 text-amber-400 shrink-0" />
         <span>এখন: {liveNowFormatted}</span>
       </div>
@@ -142,10 +141,12 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
         <TimeUnitCard value={isPreviewMode ? 0 : countdown.seconds} label="সেকেন্ড" />
       </div>
 
-      {/* Daily Islamic / Heartfelt Wedding Quote */}
-      <p className="mt-3.5 max-w-2xl text-xs sm:text-sm italic text-amber-100/80 px-2 leading-relaxed">
-        {dailyQuote}
-      </p>
+      {/* Daily Islamic / Heartfelt Wedding Quote — fixed height container */}
+      <div className="mt-3.5 min-h-[44px] sm:min-h-[48px] flex items-center justify-center px-2">
+        <p className="max-w-2xl text-xs sm:text-sm italic text-amber-100/80 leading-relaxed">
+          {dailyQuote}
+        </p>
+      </div>
     </header>
   );
 };

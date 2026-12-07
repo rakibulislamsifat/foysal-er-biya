@@ -263,7 +263,7 @@ export const WishesSection: React.FC<WishesSectionProps> = ({ onWishPosted }) =>
 
         {/* Single Randomly Rotating Wish Spotlight */}
         <div className="mt-6 max-w-xl mx-auto">
-          <div className="min-h-[126px] flex items-center justify-center">
+          <div className="min-h-[156px] sm:min-h-[136px] flex items-center justify-center">
             <AnimatePresence mode="wait">
               <motion.article
                 key={currentWish.id}
