@@ -1,0 +1,4 @@
+node_modules/
+dist/
+.DS_Store
+Gemini_Generated_Image_*.jpeg

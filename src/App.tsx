@@ -1,0 +1,245 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import confetti from 'canvas-confetti';
+import { CountdownTimer } from './components/CountdownTimer';
+import { GarlandHeroStage } from './components/GarlandHeroStage';
+import { ProgressPreviewControls } from './components/ProgressPreviewControls';
+import { WishesSection } from './components/WishesSection';
+import { getCountdownState, getPreviewDetails } from './utils/countdown';
+
+const FLOWER_EMOJIS = ['🌸', '🌺', '🌼', '🌹', '🌷', '🪷'];
+const DUA_COUNT_KEY = 'foysal-wedding-dua-count-v1';
+
+function loadDuaCount(): number {
+  try {
+    const raw = localStorage.getItem(DUA_COUNT_KEY);
+    if (raw) {
+      const n = Number(raw);
+      if (Number.isFinite(n) && n >= 0) return n;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 142;
+}
+
+function fireWeddingConfetti() {
+  const colors = ['#FDE047', '#F59E0B', '#FB7185', '#E11D48', '#FFFBEB'];
+
+  const flowerShapes =
+    typeof confetti.shapeFromText === 'function'
+      ? FLOWER_EMOJIS.map((text) => confetti.shapeFromText({ text, scalar: 2.2 }))
+      : undefined;
+
+  const fireSideBurst = (particleCount: number, spread: number) => {
+    if (flowerShapes && flowerShapes.length > 0) {
+      confetti({
+        particleCount: Math.round(particleCount * 0.55),
+        angle: 52,
+        spread,
+        startVelocity: 58,
+        origin: { x: 0.01, y: 0.72 },
+        shapes: flowerShapes,
+        scalar: 2.1,
+        gravity: 0.85,
+        ticks: 290,
+      });
+      confetti({
+        particleCount: Math.round(particleCount * 0.55),
+        angle: 128,
+        spread,
+        startVelocity: 58,
+        origin: { x: 0.99, y: 0.72 },
+        shapes: flowerShapes,
+        scalar: 2.1,
+        gravity: 0.85,
+        ticks: 290,
+      });
+    }
+
+    confetti({
+      particleCount,
+      angle: 58,
+      spread: spread + 10,
+      startVelocity: 52,
+      origin: { x: 0.02, y: 0.74 },
+      colors,
+      scalar: 1.0,
+      ticks: 260,
+    });
+    confetti({
+      particleCount,
+      angle: 122,
+      spread: spread + 10,
+      startVelocity: 52,
+      origin: { x: 0.98, y: 0.74 },
+      colors,
+      scalar: 1.0,
+      ticks: 260,
+    });
+  };
+
+  fireSideBurst(40, 68);
+  window.setTimeout(() => fireSideBurst(35, 82), 280);
+  window.setTimeout(() => fireSideBurst(40, 76), 600);
+}
+
+export const App: React.FC = () => {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const countdown = getCountdownState(nowMs);
+  const [isPreviewMode, setIsPreviewMode] = useState(false);
+  const [previewSlider, setPreviewSlider] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [duaCount, setDuaCount] = useState<number>(loadDuaCount);
+
+  const hasCelebratedRef = useRef(false);
+  const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const previewDetails = getPreviewDetails(previewSlider, nowMs);
+  const effectiveSlider = isPreviewMode ? previewSlider : 0;
+  const effectiveVideoProgress = isPreviewMode
+    ? previewDetails.videoProgress
+    : countdown.videoProgress;
+
+  const statusText = isPreviewMode
+    ? previewDetails.phaseLabel
+    : countdown.isWeddingDay
+    ? '১৫ জানুয়ারি, ২০২৭ • বিয়ের দিন'
+    : 'সরাসরি কাউন্টডাউন';
+
+  useEffect(() => {
+    if (effectiveVideoProgress >= 0.995) {
+      if (!hasCelebratedRef.current) {
+        hasCelebratedRef.current = true;
+        fireWeddingConfetti();
+      }
+    } else {
+      hasCelebratedRef.current = false;
+    }
+  }, [effectiveVideoProgress]);
+
+  useEffect(() => {
+    if (!isPlaying) {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      return;
+    }
+
+    const durationMs = 24000;
+    const startVal = previewSlider >= 0.995 ? 0 : previewSlider;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const remainingFraction = 1 - startVal;
+      const next = Math.min(1, startVal + (elapsed / durationMs) * remainingFraction);
+      setPreviewSlider(next);
+
+      if (next < 1) {
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        setIsPlaying(false);
+        rafRef.current = null;
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+  }, [isPlaying]);
+
+  const handleSendDua = useCallback(() => {
+    fireWeddingConfetti();
+    setDuaCount((prev) => {
+      const next = prev + 1;
+      try {
+        localStorage.setItem(DUA_COUNT_KEY, String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const handleSliderChange = useCallback((next: number) => {
+    setIsPlaying(false);
+    setIsPreviewMode(true);
+    setPreviewSlider(next);
+  }, []);
+
+  const handleTogglePlay = useCallback(() => {
+    setIsPreviewMode(true);
+    setIsPlaying((prev) => {
+      if (!prev && previewSlider >= 0.995) {
+        setPreviewSlider(0);
+      }
+      return !prev;
+    });
+  }, [previewSlider]);
+
+  const handleResetToLive = useCallback(() => {
+    setIsPlaying(false);
+    setIsPreviewMode(false);
+    setPreviewSlider(0);
+  }, []);
+
+  return (
+    <main className="relative min-h-screen w-full overflow-x-hidden bg-[radial-gradient(ellipse_at_top,_#5C0A18_0%,_#3B0813_45%,_#22040A_100%)] text-cream flex flex-col">
+      <div className="pointer-events-none fixed inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-600 via-amber-300 to-amber-600 z-50" />
+
+      <div className="w-full flex flex-col items-center gap-2 sm:gap-3">
+        <CountdownTimer
+          nowMs={nowMs}
+          countdown={countdown}
+          isPreviewMode={isPreviewMode}
+          previewSlider={previewSlider}
+        />
+
+        <GarlandHeroStage
+          videoProgress={effectiveVideoProgress}
+          isPreviewMode={isPreviewMode}
+          statusText={statusText}
+        />
+
+        <ProgressPreviewControls
+          nowMs={nowMs}
+          effectiveSlider={effectiveSlider}
+          isPreviewMode={isPreviewMode}
+          isPlaying={isPlaying}
+          duaCount={duaCount}
+          onSendDua={handleSendDua}
+          onSliderChange={handleSliderChange}
+          onTogglePlay={handleTogglePlay}
+          onResetToLive={handleResetToLive}
+        />
+
+        <WishesSection onWishPosted={handleSendDua} />
+      </div>
+
+      {/* Royal Bangla Footer */}
+      <footer className="w-full max-w-4xl mx-auto px-4 pt-4 pb-8 text-center">
+        <div className="mx-auto mb-4 h-[1px] w-48 sm:w-72 bg-gradient-to-r from-transparent via-amber-300/50 to-transparent" />
+        <p className="font-display text-sm sm:text-base font-semibold text-amber-100/95">
+          সকলের দোয়া ও ভালোবাসা একান্ত কাম্য — ফয়সাল ও পরিবার
+        </p>
+        <p className="mt-1 text-xs text-amber-200/65">
+          ১৫ জানুয়ারি, ২০২৭ • জুমাবার
+        </p>
+      </footer>
+    </main>
+  );
+};
+
+export default App;
