@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, Download, Share2, Heart, Sparkles, Check } from 'lucide-react';
 import {
@@ -226,15 +227,17 @@ export const DuaCardModal: React.FC<DuaCardModalProps> = ({ wish, onClose }) => 
     }
   };
 
-  return (
+  const modalContent = (
     <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-5 backdrop-blur-md overflow-y-auto"
-        onClick={onClose}
-      >
+      {wish && (
+        <motion.div
+          key="dua-card-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 p-3 sm:p-5 backdrop-blur-md overflow-y-auto"
+          onClick={onClose}
+        >
         <motion.div
           initial={{ opacity: 0, scale: 0.92, y: 18 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -347,6 +350,10 @@ export const DuaCardModal: React.FC<DuaCardModalProps> = ({ wish, onClose }) => 
           </div>
         </motion.div>
       </motion.div>
+      )}
     </AnimatePresence>
   );
+
+  if (typeof document === 'undefined') return null;
+  return createPortal(modalContent, document.body);
 };
