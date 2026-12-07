@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Heart, Sparkles, Maximize2, Minimize2 } from 'lucide-react';
+import { Heart, Sparkles, Maximize2, Minimize2, Loader2 } from 'lucide-react';
 import { clamp } from '../utils/countdown';
 import { RoyalCornerOrnaments } from './RoyalCornerOrnaments';
 
@@ -295,9 +295,13 @@ export const GarlandHeroStage: React.FC<GarlandHeroStageProps> = ({
 
         {/* Clean Date/Status Pill + Loading Indicator */}
         {!isComplete && (
-          <div className="pointer-events-none absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 flex items-center gap-2 rounded-full border border-amber-300/30 bg-[#2B060E]/80 px-3.5 py-1.5 text-xs font-medium text-amber-100 backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-            <span>{isReady ? statusText : 'ভিডিও লোড হচ্ছে...'}</span>
+          <div className="pointer-events-none absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 flex items-center gap-2 rounded-full border border-amber-300/35 bg-[#2B060E]/85 px-3.5 py-1.5 text-xs font-medium text-amber-100 backdrop-blur-md">
+            {isReady ? (
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+            ) : (
+              <Loader2 className="h-3.5 w-3.5 text-amber-400 animate-spin" />
+            )}
+            <span>{isReady ? statusText : 'লোড হচ্ছে...'}</span>
           </div>
         )}
 
