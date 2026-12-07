@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Heart, Sparkles } from 'lucide-react';
+import { Heart, Sparkles, Maximize2, Minimize2 } from 'lucide-react';
 import { clamp } from '../utils/countdown';
 import { RoyalCornerOrnaments } from './RoyalCornerOrnaments';
 
@@ -61,20 +61,59 @@ export const GarlandHeroStage: React.FC<GarlandHeroStageProps> = ({
   videoProgress,
   statusText,
 }) => {
+  const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [duration, setDuration] = useState<number>(10.4);
   const [isReady, setIsReady] = useState(false);
   const [messageIndex, setMessageIndex] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isCssExpanded, setIsCssExpanded] = useState(false);
 
   const clamped = clamp(videoProgress, 0, 1);
   const isComplete = clamped >= 0.995;
 
   useEffect(() => {
+    const onFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const handleToggleFullscreen = useCallback(async () => {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => {});
+      setIsCssExpanded(false);
+      return;
+    }
+
+    if (isCssExpanded) {
+      setIsCssExpanded(false);
+      return;
+    }
+
+    const el = stageRef.current;
+    if (el && typeof el.requestFullscreen === 'function') {
+      try {
+        await el.requestFullscreen();
+        return;
+      } catch {
+        // Fallback to CSS fullscreen (e.g. iOS Safari)
+      }
+    }
+    setIsCssExpanded(true);
+  }, [isCssExpanded]);
+
+  const activeFullscreen = isFullscreen || isCssExpanded;
+
+  useEffect(() => {
     const video = videoRef.current;
     if (!video || !duration) return;
+    // Prevent decoder hang by skipping seeks while a seek is already in flight
+    if (video.seeking) return;
 
     const targetTime = clamp(clamped, 0, 0.998) * duration;
-    if (Math.abs(video.currentTime - targetTime) > 0.015) {
+    if (Math.abs(video.currentTime - targetTime) > 0.04) {
       video.currentTime = targetTime;
     }
   }, [clamped, duration, isReady]);
@@ -99,8 +138,30 @@ export const GarlandHeroStage: React.FC<GarlandHeroStageProps> = ({
       aria-label="বিয়ের ইন্টারেক্টিভ স্টেজ"
       className="relative w-full max-w-6xl mx-auto px-2 sm:px-4"
     >
-      <div className="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-amber-300/35 bg-[#3B0813] shadow-[0_24px_80px_rgba(0,0,0,0.65)] aspect-[4/3] sm:aspect-[16/9]">
+      <div
+        ref={stageRef}
+        className={`overflow-hidden border border-amber-300/35 bg-[#3B0813] shadow-[0_24px_80px_rgba(0,0,0,0.65)] ${
+          activeFullscreen
+            ? 'fixed inset-0 z-50 flex items-center justify-center rounded-none bg-[#1B0308]'
+            : 'relative w-full rounded-2xl sm:rounded-3xl aspect-[4/3] sm:aspect-[16/9]'
+        }`}
+      >
         <RoyalCornerOrnaments />
+
+        {/* Fullscreen View Toggle Button */}
+        <button
+          type="button"
+          onClick={handleToggleFullscreen}
+          aria-label={activeFullscreen ? 'ফুল-স্ক্রিন বন্ধ করুন' : 'ফুল-স্ক্রিন দেখুন'}
+          title={activeFullscreen ? 'ফুল-স্ক্রিন বন্ধ করুন' : 'ফুল-স্ক্রিন দেখুন'}
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-40 inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-amber-300/40 bg-[#2B060E]/75 hover:bg-[#4A0814] text-amber-200 hover:text-amber-100 shadow-lg backdrop-blur-md transition active:scale-90 cursor-pointer"
+        >
+          {activeFullscreen ? (
+            <Minimize2 className="h-4 w-4" />
+          ) : (
+            <Maximize2 className="h-4 w-4" />
+          )}
+        </button>
         {/* Subtle Slow Breathing / Ken Burns Zoom so even a paused daily frame feels alive */}
         <motion.div
           animate={{ scale: [1, 1.028, 1] }}
@@ -120,7 +181,16 @@ export const GarlandHeroStage: React.FC<GarlandHeroStageProps> = ({
                 setDuration(vid.duration);
               }
               setIsReady(true);
-              vid.currentTime = clamp(clamped, 0, 0.998) * (vid.duration || 10.4);
+              if (vid.readyState >= 1) {
+                vid.currentTime = clamp(clamped, 0, 0.998) * (vid.duration || 10.4);
+              }
+            }}
+            onLoadedData={(e) => {
+              const vid = e.currentTarget;
+              const target = clamp(clamped, 0, 0.998) * (vid.duration || 10.4);
+              if (!vid.seeking && Math.abs(vid.currentTime - target) > 0.04) {
+                vid.currentTime = target;
+              }
             }}
             className="h-full w-full object-cover object-center select-none pointer-events-none"
           />
