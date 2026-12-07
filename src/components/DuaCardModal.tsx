@@ -240,8 +240,9 @@ export const DuaCardModal: React.FC<DuaCardModalProps> = ({ wish, onClose }) => 
     window.setTimeout(() => setDownloaded(false), 2500);
 
     if (fallbackType === 'facebook') {
+      const dynamicDuaUrl = `${SITE_URL}dua?name=${encodeURIComponent(wish.name)}&msg=${encodeURIComponent(wish.message)}`;
       const fbUrl = new URL('https://www.facebook.com/sharer/sharer.php');
-      fbUrl.searchParams.set('u', SITE_URL);
+      fbUrl.searchParams.set('u', dynamicDuaUrl);
       window.open(fbUrl.toString(), '_blank', 'noopener,noreferrer');
     }
   };

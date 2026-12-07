@@ -167,7 +167,29 @@ export const WishesSection: React.FC<WishesSectionProps> = ({ onWishPosted }) =>
   );
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
-  const [createdWishCard, setCreatedWishCard] = useState<WishItem | null>(null);
+  const [createdWishCard, setCreatedWishCard] = useState<WishItem | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const params = new URLSearchParams(window.location.search);
+    const duaName = params.get('duaName');
+    const duaMsg = params.get('duaMsg');
+    if (duaName && duaMsg) {
+      return {
+        id: 'shared-dua',
+        name: duaName.slice(0, 50),
+        message: duaMsg.slice(0, 180),
+        dateLabel: formatShortBanglaDate(Date.now()),
+      };
+    }
+    return null;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('duaName') || params.has('duaMsg')) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
 
   // Pick a random next wish (different from current) every 4.2s
   useEffect(() => {

@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/dua",
+      "destination": "/api/dua"
+    }
+  ]
+}
