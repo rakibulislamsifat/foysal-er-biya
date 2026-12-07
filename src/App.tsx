@@ -172,6 +172,10 @@ export const App: React.FC = () => {
   }, []);
 
   const handleSendDua = useCallback(() => {
+    // Subtle haptic feedback on supported mobile devices (e.g. Android)
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(30);
+    }
     fireWeddingConfetti();
     // Optimistically increment immediately, then sync with global shared counter
     setDuaCount((prev) => prev + 1);
