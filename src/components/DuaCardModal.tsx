@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, Download, Share2, Heart, Sparkles, Check } from 'lucide-react';
+import { X, Download, Share2, Heart, Check } from 'lucide-react';
 import {
   getBanglaCalendarDate,
   getEnglishDateInBangla,
@@ -65,26 +65,40 @@ async function generateDuaCardPngBlob(
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
+  // Subtle royal mandala glow in center
+  const glow = ctx.createRadialGradient(w / 2, 680, 40, w / 2, 680, 420);
+  glow.addColorStop(0, 'rgba(251, 191, 36, 0.12)');
+  glow.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+
   // Outer & inner golden borders
-  ctx.strokeStyle = 'rgba(252, 211, 77, 0.75)';
-  ctx.lineWidth = 5;
-  ctx.strokeRect(42, 42, w - 84, h - 84);
+  ctx.strokeStyle = 'rgba(252, 211, 77, 0.8)';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(40, 40, w - 80, h - 80);
 
   ctx.strokeStyle = 'rgba(252, 211, 77, 0.35)';
   ctx.lineWidth = 2;
-  ctx.strokeRect(62, 62, w - 124, h - 124);
+  ctx.strokeRect(60, 60, w - 120, h - 120);
+
+  // Ornamental inner arch top
+  ctx.strokeStyle = 'rgba(252, 211, 77, 0.25)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(w / 2, 260, 410, Math.PI * 1.15, Math.PI * 1.85);
+  ctx.stroke();
 
   // Corner floral accents
   const corners = [
-    [62, 62],
-    [w - 62, 62],
-    [62, h - 62],
-    [w - 62, h - 62],
+    [60, 60],
+    [w - 60, 60],
+    [60, h - 60],
+    [w - 60, h - 60],
   ];
   ctx.fillStyle = '#FCD34D';
   for (const [cx, cy] of corners) {
     ctx.beginPath();
-    ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 8, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -95,30 +109,37 @@ async function generateDuaCardPngBlob(
   ctx.font = '600 32px "Noto Serif Bengali", serif';
   ctx.fillText('বিসমিল্লাহির রাহমানির রাহিম', w / 2, 165);
 
-  ctx.fillStyle = 'rgba(253, 230, 138, 0.82)';
+  ctx.fillStyle = 'rgba(253, 230, 138, 0.85)';
   ctx.font = '500 24px "Noto Sans Bengali", sans-serif';
   ctx.fillText('বারাকাল্লাহু লাকুমা ওয়া বারাকা আলাইকুমা', w / 2, 215);
 
-  // Gold divider
-  const divGrad = ctx.createLinearGradient(240, 0, w - 240, 0);
+  // Gold divider with center diamond
+  const divGrad = ctx.createLinearGradient(220, 0, w - 220, 0);
   divGrad.addColorStop(0, 'transparent');
   divGrad.addColorStop(0.5, '#FBBF24');
   divGrad.addColorStop(1, 'transparent');
   ctx.strokeStyle = divGrad;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.moveTo(240, 255);
-  ctx.lineTo(w - 240, 255);
+  ctx.moveTo(220, 265);
+  ctx.lineTo(w - 220, 265);
   ctx.stroke();
+
+  ctx.fillStyle = '#FDE68A';
+  ctx.save();
+  ctx.translate(w / 2, 265);
+  ctx.rotate(Math.PI / 4);
+  ctx.fillRect(-7, -7, 14, 14);
+  ctx.restore();
 
   // Wedding Title
   ctx.fillStyle = '#FFF8EB';
-  ctx.font = '700 62px "Noto Serif Bengali", serif';
-  ctx.fillText('ফয়সালের শুভ বিবাহ', w / 2, 345);
+  ctx.font = '700 66px "Noto Serif Bengali", serif';
+  ctx.fillText('ফয়সালের শুভ বিবাহ', w / 2, 365);
 
   ctx.fillStyle = '#FCD34D';
   ctx.font = '600 30px "Noto Sans Bengali", sans-serif';
-  ctx.fillText('১৫ জানুয়ারি, ২০২৭ • জুমাবার', w / 2, 405);
+  ctx.fillText('১৫ জানুয়ারি, ২০২৭ • জুমাবার', w / 2, 425);
 
   // Message Box
   ctx.fillStyle = 'rgba(27, 3, 8, 0.55)';
@@ -257,45 +278,50 @@ export const DuaCardModal: React.FC<DuaCardModalProps> = ({ wish, onClose }) => 
           </button>
 
           {/* Royal Wedding Dua Card */}
-          <div className="relative overflow-hidden rounded-3xl border-2 border-amber-300/60 bg-[radial-gradient(circle_at_top,_#681023_0%,_#3D0713_55%,_#1E0308_100%)] p-6 sm:p-8 text-center shadow-[0_24px_80px_rgba(0,0,0,0.8)]">
+          <div className="relative overflow-hidden rounded-3xl border-2 border-amber-300/65 bg-[radial-gradient(circle_at_top,_#741227_0%,_#430816_50%,_#1B0207_100%)] p-6 sm:p-9 text-center shadow-[0_24px_90px_rgba(0,0,0,0.85)]">
+            {/* Inner double hairline frame */}
+            <div className="pointer-events-none absolute inset-3 rounded-2xl border border-amber-300/25" />
+            {/* Soft golden ambient top glow */}
+            <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-44 w-72 rounded-full bg-amber-400/15 blur-3xl" />
+
             <RoyalCornerOrnaments />
 
-            <p className="font-display text-xs sm:text-sm font-semibold text-amber-200/95">
+            <p className="relative font-display text-xs sm:text-sm font-semibold text-amber-200/95 tracking-wide">
               বিসমিল্লাহির রাহমানির রাহিম
             </p>
-            <p className="mt-0.5 text-[11px] sm:text-xs text-amber-100/75">
+            <p className="relative mt-0.5 text-[11px] sm:text-xs text-amber-100/80">
               বারাকাল্লাহু লাকুমা ওয়া বারাকা আলাইকুমা
             </p>
 
-            <div className="mx-auto my-3 h-[1px] w-44 bg-gradient-to-r from-transparent via-amber-300/70 to-transparent" />
-
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/35 bg-amber-400/10 px-3 py-0.5 text-[11px] font-semibold text-amber-200">
-              <Sparkles className="h-3 w-3 text-amber-300" />
-              <span>বিয়ের দোয়া কার্ড</span>
+            {/* Ornamental Divider with Center Diamond */}
+            <div className="relative mx-auto my-3.5 flex items-center justify-center w-48">
+              <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-amber-300/75" />
+              <span className="mx-2 h-2 w-2 rotate-45 bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.8)]" />
+              <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-amber-300/75" />
             </div>
 
-            <h3 className="mt-2 font-display text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FFF7E6] via-[#FDE68A] to-[#FFF7E6] bg-clip-text text-transparent">
+            <h3 className="relative font-display text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FFF8EB] via-[#FDE68A] to-[#FFF8EB] bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
               ফয়সালের শুভ বিবাহ
             </h3>
-            <p className="text-xs font-semibold text-amber-300/90 mt-0.5">
+            <p className="relative text-xs sm:text-sm font-semibold text-amber-300/90 mt-1">
               ১৫ জানুয়ারি, ২০২৭ • জুমাবার
             </p>
 
             {/* Dua Message Box */}
-            <div className="mt-4 rounded-2xl border border-amber-300/30 bg-[#1B0308]/55 px-4 py-5 shadow-inner">
-              <p className="text-sm sm:text-base text-[#FFF7E6] leading-relaxed font-medium">
+            <div className="relative mt-5 rounded-2xl border border-amber-300/35 bg-[#190207]/60 px-5 py-6 shadow-inner">
+              <p className="text-sm sm:text-base text-[#FFF8EA] leading-relaxed font-medium">
                 “{wish.message}”
               </p>
             </div>
 
             {/* Sender Name */}
-            <p className="mt-4 inline-flex items-center justify-center gap-1.5 font-display text-base sm:text-lg font-bold text-amber-200">
+            <p className="relative mt-5 inline-flex items-center justify-center gap-1.5 font-display text-base sm:text-lg font-bold text-amber-200">
               <Heart className="h-4 w-4 text-rose-400 fill-rose-400" />
               <span>দোয়া ও ভালোবাসায়, {wish.name}</span>
             </p>
 
             {/* 3-Calendar Footer */}
-            <div className="mt-3 text-[10px] sm:text-[11px] text-amber-100/70 space-y-0.5">
+            <div className="relative mt-3.5 pt-3 border-t border-amber-300/15 text-[10px] sm:text-[11px] text-amber-100/75 space-y-0.5">
               <p>
                 {banglaDate} • {hijriDate}
               </p>
