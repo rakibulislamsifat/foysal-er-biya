@@ -8,6 +8,8 @@ import {
   getCountdownState,
   getPreviewDetails,
   videoProgressToSlider,
+  WEDDING_DATE_BN,
+  WEDDING_FULL_DATE_BN,
 } from './utils/countdown';
 
 const FLOWER_EMOJIS = ['🌸', '🌺', '🌼', '🌹', '🌷', '🪷'];
@@ -101,6 +103,10 @@ export const App: React.FC = () => {
   const hasCelebratedRef = useRef(false);
 
   useEffect(() => {
+    document.title = `ফয়সালের বিয়ে — ${WEDDING_DATE_BN}`;
+  }, []);
+
+  useEffect(() => {
     const id = window.setInterval(() => {
       setNowMs(Date.now());
     }, 1000);
@@ -138,7 +144,7 @@ export const App: React.FC = () => {
   const statusText = isPreviewMode
     ? previewDetails.phaseLabel
     : countdown.isWeddingDay
-    ? '১৫ জানুয়ারি, ২০২৭ • বিয়ের দিন'
+    ? `${WEDDING_DATE_BN} • বিয়ের দিন`
     : 'সরাসরি কাউন্টডাউন';
 
   useEffect(() => {
@@ -249,7 +255,7 @@ export const App: React.FC = () => {
           সকলের দোয়া ও ভালোবাসা একান্ত কাম্য — ফয়সাল ও পরিবার
         </p>
         <p className="mt-1 text-xs text-amber-200/65">
-          ১৫ জানুয়ারি, ২০২৭ • জুমাবার
+          {WEDDING_FULL_DATE_BN}
         </p>
       </footer>
     </main>

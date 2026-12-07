@@ -1,6 +1,9 @@
-export const WEDDING_TARGET_ISO = '2027-01-15T00:00:00+06:00';
-export const CEREMONY_NOON_ISO = '2027-01-15T12:00:00+06:00';
-export const CEREMONY_END_ISO = '2027-01-15T16:30:00+06:00';
+// শুধু এখানে বিয়ের তারিখ (YYYY-MM-DD) পরিবর্তন করলেই পুরো ওয়েবসাইটে অটোমেটিক আপডেট হয়ে যাবে
+export const WEDDING_DATE_YMD = '2027-01-15';
+
+export const WEDDING_TARGET_ISO = `${WEDDING_DATE_YMD}T00:00:00+06:00`;
+export const CEREMONY_NOON_ISO = `${WEDDING_DATE_YMD}T12:00:00+06:00`;
+export const CEREMONY_END_ISO = `${WEDDING_DATE_YMD}T16:30:00+06:00`;
 export const JOURNEY_START_ISO = '2026-12-07T21:09:00+06:00';
 
 const BANGLA_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
@@ -184,6 +187,33 @@ export const CEREMONY_NOON_MS = new Date(CEREMONY_NOON_ISO).getTime();
 export const CEREMONY_END_MS = new Date(CEREMONY_END_ISO).getTime();
 export const START_MS = new Date(JOURNEY_START_ISO).getTime();
 
+export const WEDDING_DATE_BN = new Intl.DateTimeFormat('bn-BD', {
+  timeZone: 'Asia/Dhaka',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+}).format(new Date(TARGET_MS));
+
+export const WEDDING_DATE_SHORT_BN = new Intl.DateTimeFormat('bn-BD', {
+  timeZone: 'Asia/Dhaka',
+  day: 'numeric',
+  month: 'long',
+}).format(new Date(TARGET_MS));
+
+export const WEDDING_WEEKDAY_BN = new Intl.DateTimeFormat('bn-BD', {
+  timeZone: 'Asia/Dhaka',
+  weekday: 'long',
+}).format(new Date(TARGET_MS));
+
+export const WEDDING_FULL_DATE_BN = `${WEDDING_DATE_BN} • ${WEDDING_WEEKDAY_BN}`;
+
+function toUtcCompact(ms: number): string {
+  return new Date(ms).toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+}
+
+export const WEDDING_ICS_START_UTC = toUtcCompact(CEREMONY_NOON_MS);
+export const WEDDING_ICS_END_UTC = toUtcCompact(CEREMONY_END_MS);
+
 const MS_PER_DAY = 86_400_000;
 
 /** Slider split point: 0..0.50 = Today -> Jan 14 (first 25% of video), 0.50..1 = Jan 15 12 PM -> 6 PM (remaining 75%) */
@@ -287,7 +317,7 @@ export function getPreviewDetails(
   return {
     videoProgress,
     daysRemaining: 0,
-    formattedDate: `১৫ জানুয়ারি, ২০২৭ • ${formattedTime}`,
+    formattedDate: `${WEDDING_DATE_BN} • ${formattedTime}`,
     phaseLabel: `বিয়ের দিন • ${formattedTime}`,
     isWeddingDay: true,
   };

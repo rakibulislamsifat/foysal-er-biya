@@ -10,6 +10,7 @@ import {
   getHijriCalendarDate,
   getPreviewDetails,
   toBanglaDigits,
+  WEDDING_FULL_DATE_BN,
 } from '../utils/countdown';
 
 interface CountdownTimerProps {
@@ -125,7 +126,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
         ফয়সালের বিয়ে
       </h1>
       <p className="mt-0.5 font-display text-sm sm:text-lg font-semibold text-amber-200/90">
-        ১৫ জানুয়ারি, ২০২৭ • জুমাবার
+        {WEDDING_FULL_DATE_BN}
       </p>
 
       {/* Live Current Time — fixed height & tabular layout so video never shifts */}

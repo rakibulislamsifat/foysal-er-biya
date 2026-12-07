@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Heart, Sparkles, Maximize2, Minimize2, Loader2 } from 'lucide-react';
-import { clamp } from '../utils/countdown';
+import { clamp, WEDDING_DATE_BN } from '../utils/countdown';
 import { RoyalCornerOrnaments } from './RoyalCornerOrnaments';
 
 interface GarlandHeroStageProps {
@@ -37,7 +37,7 @@ const FINALE_MESSAGES: { title: string; subtitle: string }[] = [
   },
   {
     title: 'চিরসুখী হোক এই সুন্দর জুটি',
-    subtitle: '১৫ জানুয়ারি, ২০২৭ • সকলের দোয়া ও ভালোবাসায় আলোকিত হোক আগামীর দিনগুলো',
+    subtitle: `${WEDDING_DATE_BN} • সকলের দোয়া ও ভালোবাসায় আলোকিত হোক আগামীর দিনগুলো`,
   },
 ];
 

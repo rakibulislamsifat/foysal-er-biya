@@ -18,6 +18,10 @@ import {
   getPreviewDetails,
   PREVIEW_CEREMONY_SPLIT,
   toBanglaDigits,
+  WEDDING_DATE_BN,
+  WEDDING_DATE_SHORT_BN,
+  WEDDING_ICS_END_UTC,
+  WEDDING_ICS_START_UTC,
 } from '../utils/countdown';
 
 interface ProgressPreviewControlsProps {
@@ -34,10 +38,9 @@ interface ProgressPreviewControlsProps {
 
 function openDeviceCalendarReminder() {
   const title = 'ফয়সালের শুভ বিবাহ';
-  const details =
-    '১৫ জানুয়ারি, ২০২৭ (দুপুর ১২:০০ – বিকাল ৪:৩০, বাংলাদেশ সময়)। সকলের দোয়া ও উপস্থিতি কাম্য।';
-  const startUtc = '20270115T060000Z';
-  const endUtc = '20270115T103000Z';
+  const details = `${WEDDING_DATE_BN} (দুপুর ১২:০০ – বিকাল ৪:৩০, বাংলাদেশ সময়)। সকলের দোয়া ও উপস্থিতি কাম্য।`;
+  const startUtc = WEDDING_ICS_START_UTC;
+  const endUtc = WEDDING_ICS_END_UTC;
 
   const ua = navigator.userAgent || '';
   const isIOS = /iPad|iPhone|iPod/i.test(ua);
@@ -95,13 +98,12 @@ export const ProgressPreviewControls: React.FC<ProgressPreviewControlsProps> = (
 
   const handleShareInvitation = async () => {
     const shareUrl = 'https://foysal-er-biya.vercel.app/';
-    const shareText =
-      'ফয়সালের শুভ বিবাহ — ১৫ জানুয়ারি, ২০২৭ (দুপুর ১২:০০ – বিকাল ৪:৩০)। দোয়া ও ভালোবাসা জানাতে ভিজিট করুন:';
+    const shareText = `ফয়সালের শুভ বিবাহ — ${WEDDING_DATE_BN} (দুপুর ১২:০০ – বিকাল ৪:৩০)। দোয়া ও ভালোবাসা জানাতে ভিজিট করুন:`;
 
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'ফয়সালের শুভ বিবাহ • ১৫ জানুয়ারি, ২০২৭',
+          title: `ফয়সালের শুভ বিবাহ • ${WEDDING_DATE_BN}`,
           text: shareText,
           url: shareUrl,
         });
@@ -256,7 +258,7 @@ export const ProgressPreviewControls: React.FC<ProgressPreviewControlsProps> = (
                   <div
                     className="pointer-events-none absolute top-1/2 -translate-y-1/2 h-3.5 w-[2px] bg-amber-200/70 rounded-full z-0"
                     style={{ left: `${splitPct}%` }}
-                    title="১৫ জানুয়ারি, দুপুর ১২:০০ — বিয়ের অনুষ্ঠান শুরু"
+                    title={`${WEDDING_DATE_SHORT_BN}, দুপুর ১২:০০ — বিয়ের অনুষ্ঠান শুরু`}
                   />
                   <input
                     type="range"
@@ -264,7 +266,7 @@ export const ProgressPreviewControls: React.FC<ProgressPreviewControlsProps> = (
                     max={1000}
                     value={Math.round(effectiveSlider * 1000)}
                     onChange={(e) => onSliderChange(Number(e.target.value) / 1000)}
-                    aria-label="আজ থেকে ১৫ জানুয়ারির প্রিভিউ স্লাইডার"
+                    aria-label={`আজ থেকে ${WEDDING_DATE_SHORT_BN}-এর প্রিভিউ স্লাইডার`}
                     className="wedding-slider relative z-10 w-full"
                     style={{
                       background: `linear-gradient(to right, #F59E0B 0%, #FBBF24 ${sliderPct}%, rgba(253, 248, 240, 0.16) ${sliderPct}%, rgba(253, 248, 240, 0.16) 100%)`,
@@ -274,7 +276,7 @@ export const ProgressPreviewControls: React.FC<ProgressPreviewControlsProps> = (
                   />
                 </div>
                 <span className="text-xs font-semibold text-amber-300 whitespace-nowrap">
-                  ১৫ জানুয়ারি
+                  {WEDDING_DATE_SHORT_BN}
                 </span>
               </div>
             </div>

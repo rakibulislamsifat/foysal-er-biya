@@ -6,6 +6,7 @@ import {
   getBanglaCalendarDate,
   getEnglishDateInBangla,
   getHijriCalendarDate,
+  WEDDING_FULL_DATE_BN,
 } from '../utils/countdown';
 import { RoyalCornerOrnaments } from './RoyalCornerOrnaments';
 import { WishItem } from './WishesSection';
@@ -139,7 +140,7 @@ async function generateDuaCardPngBlob(
 
   ctx.fillStyle = '#FCD34D';
   ctx.font = '600 30px "Noto Sans Bengali", sans-serif';
-  ctx.fillText('১৫ জানুয়ারি, ২০২৭ • জুমাবার', w / 2, 425);
+  ctx.fillText(WEDDING_FULL_DATE_BN, w / 2, 425);
 
   // Message Box
   ctx.fillStyle = 'rgba(27, 3, 8, 0.55)';
@@ -313,7 +314,7 @@ export const DuaCardModal: React.FC<DuaCardModalProps> = ({ wish, onClose }) => 
               ফয়সালের শুভ বিবাহ
             </h3>
             <p className="relative text-xs sm:text-sm font-semibold text-amber-300/90 mt-1">
-              ১৫ জানুয়ারি, ২০২৭ • জুমাবার
+              {WEDDING_FULL_DATE_BN}
             </p>
 
             {/* Dua Message Box */}
