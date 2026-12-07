@@ -4,6 +4,7 @@ import { CountdownTimer } from './components/CountdownTimer';
 import { GarlandHeroStage } from './components/GarlandHeroStage';
 import { ProgressPreviewControls } from './components/ProgressPreviewControls';
 import { WishesSection } from './components/WishesSection';
+import { EnvelopeReveal } from './components/EnvelopeReveal';
 import {
   getCountdownState,
   getPreviewDetails,
@@ -214,6 +215,7 @@ export const App: React.FC = () => {
 
   return (
     <main className="relative min-h-screen w-full overflow-x-hidden bg-[radial-gradient(ellipse_at_top,_#5C0A18_0%,_#3B0813_45%,_#22040A_100%)] text-cream flex flex-col">
+      <EnvelopeReveal />
       <div className="pointer-events-none fixed inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-600 via-amber-300 to-amber-600 z-50" />
 
       <div className="w-full flex flex-col items-center gap-2 sm:gap-3">
