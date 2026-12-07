@@ -225,13 +225,13 @@ export const WishesSection: React.FC<WishesSectionProps> = ({ onWishPosted }) =>
         <div className="flex flex-col items-center text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-3.5 py-1 text-xs font-semibold text-amber-200">
             <MessageCircleHeart className="h-3.5 w-3.5 text-rose-400" />
-            <span>দোয়া ও শুভেচ্ছা</span>
+            <span>দোয়া ও শুভকামনা</span>
           </div>
           <h2 className="mt-2.5 font-display text-xl sm:text-2xl font-bold text-[#FFF7E6]">
-            ফয়সালের জন্য দোয়া দিন
+            নবদম্পতির জন্য দোয়া ও শুভকামনা
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-amber-100/75">
-            আপনার নাম ও দোয়া লিখুন
+            আপনার আন্তরিক দোয়া ও ভালোবাসা আমাদের জন্য অমূল্য
           </p>
         </div>
 
@@ -250,7 +250,7 @@ export const WishesSection: React.FC<WishesSectionProps> = ({ onWishPosted }) =>
             type="text"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="দোয়া বা শুভেচ্ছাবার্তা লিখুন..."
+            placeholder="আপনার দোয়া বা শুভকামনা লিখুন..."
             maxLength={180}
             required
             className="sm:col-span-6 rounded-xl border border-amber-300/25 bg-[#2B060E]/80 px-3.5 py-3 text-base sm:text-sm text-cream placeholder:text-amber-100/45 focus:border-amber-400 focus:outline-none"
@@ -260,7 +260,7 @@ export const WishesSection: React.FC<WishesSectionProps> = ({ onWishPosted }) =>
             className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 px-4 py-3 text-sm font-semibold text-[#2B060E] shadow-md transition active:scale-95 cursor-pointer touch-manipulation"
           >
             <Send className="h-3.5 w-3.5" />
-            <span>দোয়া দিন</span>
+            <span>দোয়া পাঠান</span>
           </button>
         </form>
 
