@@ -156,14 +156,18 @@ export const GarlandHeroStage: React.FC<GarlandHeroStageProps> = ({
   return (
     <section
       aria-label="বিয়ের ইন্টারেক্টিভ স্টেজ"
-      className="relative w-full max-w-6xl mx-auto px-2 sm:px-4"
+      className={
+        activeFullscreen
+          ? 'fixed inset-0 z-50 flex items-center justify-center bg-[#1B0308]/98 p-2 sm:p-6 backdrop-blur-md'
+          : 'relative w-full max-w-6xl mx-auto px-2 sm:px-4'
+      }
     >
       <div
         ref={stageRef}
-        className={`overflow-hidden border border-amber-300/35 bg-[#3B0813] shadow-[0_24px_80px_rgba(0,0,0,0.65)] ${
+        className={`relative overflow-hidden border border-amber-300/35 bg-[#3B0813] shadow-[0_24px_80px_rgba(0,0,0,0.65)] aspect-[16/9] ${
           activeFullscreen
-            ? 'fixed inset-0 z-50 flex items-center justify-center rounded-none bg-[#1B0308]'
-            : 'relative w-full rounded-2xl sm:rounded-3xl aspect-[4/3] sm:aspect-[16/9]'
+            ? 'w-full max-w-[177.78vh] max-h-full rounded-xl sm:rounded-3xl'
+            : 'w-full rounded-2xl sm:rounded-3xl'
         }`}
       >
         <RoyalCornerOrnaments />
