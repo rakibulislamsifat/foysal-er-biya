@@ -32,65 +32,111 @@ function loadFallbackDuaCount(): number {
   return BASE_DUA_OFFSET;
 }
 
+const CONFETTI_COLORS = ['#FDE047', '#F59E0B', '#FB7185', '#E11D48', '#FFFBEB'];
+
+let cachedFlowerShapes: ReturnType<typeof confetti.shapeFromText>[] | null = null;
+function getFlowerShapes() {
+  if (cachedFlowerShapes) return cachedFlowerShapes;
+  if (typeof confetti.shapeFromText === 'function') {
+    cachedFlowerShapes = FLOWER_EMOJIS.map((text) =>
+      confetti.shapeFromText({ text, scalar: 2.0 }),
+    );
+  }
+  return cachedFlowerShapes;
+}
+
 function fireWeddingConfetti() {
-  const colors = ['#FDE047', '#F59E0B', '#FB7185', '#E11D48', '#FFFBEB'];
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+  const flowerShapes = getFlowerShapes();
 
-  const flowerShapes =
-    typeof confetti.shapeFromText === 'function'
-      ? FLOWER_EMOJIS.map((text) => confetti.shapeFromText({ text, scalar: 2.2 }))
-      : undefined;
-
-  const fireSideBurst = (particleCount: number, spread: number) => {
+  const fireSideArc = (particleCount: number, spread: number, velocity: number) => {
+    const yOrigin = isMobile ? 0.62 : 0.72;
     if (flowerShapes && flowerShapes.length > 0) {
       confetti({
-        particleCount: Math.round(particleCount * 0.55),
-        angle: 52,
+        particleCount: Math.round(particleCount * 0.6),
+        angle: isMobile ? 62 : 52,
         spread,
-        startVelocity: 58,
-        origin: { x: 0.01, y: 0.72 },
+        startVelocity: velocity,
+        origin: { x: 0.02, y: yOrigin },
         shapes: flowerShapes,
-        scalar: 2.1,
-        gravity: 0.85,
-        ticks: 290,
+        scalar: isMobile ? 1.85 : 2.15,
+        gravity: 0.8,
+        drift: 0.3,
+        ticks: 260,
       });
       confetti({
-        particleCount: Math.round(particleCount * 0.55),
-        angle: 128,
+        particleCount: Math.round(particleCount * 0.6),
+        angle: isMobile ? 118 : 128,
         spread,
-        startVelocity: 58,
-        origin: { x: 0.99, y: 0.72 },
+        startVelocity: velocity,
+        origin: { x: 0.98, y: yOrigin },
         shapes: flowerShapes,
-        scalar: 2.1,
-        gravity: 0.85,
-        ticks: 290,
+        scalar: isMobile ? 1.85 : 2.15,
+        gravity: 0.8,
+        drift: -0.3,
+        ticks: 260,
       });
     }
 
     confetti({
       particleCount,
-      angle: 58,
-      spread: spread + 10,
-      startVelocity: 52,
-      origin: { x: 0.02, y: 0.74 },
-      colors,
-      scalar: 1.0,
-      ticks: 260,
+      angle: isMobile ? 65 : 58,
+      spread: spread + 8,
+      startVelocity: velocity - 4,
+      origin: { x: 0.02, y: yOrigin + 0.02 },
+      colors: CONFETTI_COLORS,
+      scalar: isMobile ? 0.85 : 1.0,
+      gravity: 0.85,
+      ticks: 240,
     });
     confetti({
       particleCount,
-      angle: 122,
-      spread: spread + 10,
-      startVelocity: 52,
-      origin: { x: 0.98, y: 0.74 },
-      colors,
-      scalar: 1.0,
-      ticks: 260,
+      angle: isMobile ? 115 : 122,
+      spread: spread + 8,
+      startVelocity: velocity - 4,
+      origin: { x: 0.98, y: yOrigin + 0.02 },
+      colors: CONFETTI_COLORS,
+      scalar: isMobile ? 0.85 : 1.0,
+      gravity: 0.85,
+      ticks: 240,
     });
   };
 
-  fireSideBurst(40, 68);
-  window.setTimeout(() => fireSideBurst(35, 82), 280);
-  window.setTimeout(() => fireSideBurst(40, 76), 600);
+  // Wave 1: Mobile-tuned dual side arcs
+  fireSideArc(isMobile ? 24 : 38, isMobile ? 54 : 68, isMobile ? 38 : 56);
+
+  // Wave 2: Gentle top-down cascading flower & sparkle shower
+  window.setTimeout(() => {
+    if (flowerShapes && flowerShapes.length > 0) {
+      confetti({
+        particleCount: isMobile ? 16 : 26,
+        angle: 270,
+        spread: isMobile ? 75 : 110,
+        startVelocity: isMobile ? 14 : 20,
+        origin: { x: 0.5, y: -0.05 },
+        shapes: flowerShapes,
+        scalar: isMobile ? 1.8 : 2.1,
+        gravity: 0.62,
+        ticks: 300,
+      });
+    }
+    confetti({
+      particleCount: isMobile ? 22 : 34,
+      angle: 270,
+      spread: isMobile ? 85 : 120,
+      startVelocity: isMobile ? 12 : 18,
+      origin: { x: 0.5, y: -0.05 },
+      colors: CONFETTI_COLORS,
+      scalar: 0.9,
+      gravity: 0.65,
+      ticks: 280,
+    });
+  }, 240);
+
+  // Wave 3: Final golden shimmer accent
+  window.setTimeout(() => {
+    fireSideArc(isMobile ? 20 : 32, isMobile ? 60 : 76, isMobile ? 35 : 52);
+  }, 540);
 }
 
 export const App: React.FC = () => {
