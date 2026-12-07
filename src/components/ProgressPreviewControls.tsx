@@ -10,6 +10,8 @@ import {
   ChevronDown,
   ChevronUp,
   Flower2,
+  Share2,
+  Check,
 } from 'lucide-react';
 import {
   formatShortBanglaDate,
@@ -89,6 +91,37 @@ export const ProgressPreviewControls: React.FC<ProgressPreviewControlsProps> = (
   onResetToLive,
 }) => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
+
+  const handleShareInvitation = async () => {
+    const shareUrl = 'https://foysal-er-biya.vercel.app/';
+    const shareText =
+      'ফয়সালের শুভ বিবাহ — ১৫ জানুয়ারি, ২০২৭ (দুপুর ১২:০০ – বিকাল ৪:৩০)। দোয়া ও ভালোবাসা জানাতে ভিজিট করুন:';
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'ফয়সালের শুভ বিবাহ • ১৫ জানুয়ারি, ২০২৭',
+          text: shareText,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // User cancelled or unsupported; fallback to WhatsApp/clipboard
+      }
+    }
+
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedShare(true);
+      window.setTimeout(() => setCopiedShare(false), 2500);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   const sliderPct = Math.round(effectiveSlider * 100);
   const { phaseLabel } = getPreviewDetails(effectiveSlider, nowMs);
@@ -123,6 +156,25 @@ export const ProgressPreviewControls: React.FC<ProgressPreviewControlsProps> = (
         >
           <CalendarPlus className="h-4 w-4 text-amber-300 shrink-0" />
           <span>রিমাইন্ডার সেট করুন</span>
+        </button>
+
+        {/* Share Invitation Button */}
+        <button
+          type="button"
+          onClick={handleShareInvitation}
+          className="inline-flex items-center gap-2 rounded-2xl border border-amber-300/35 bg-[#3B0813]/85 hover:bg-[#4F0C1B] px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-100 shadow-md backdrop-blur-md transition active:scale-95 cursor-pointer"
+        >
+          {copiedShare ? (
+            <>
+              <Check className="h-4 w-4 text-emerald-400 shrink-0" />
+              <span>লিঙ্ক কপি হয়েছে!</span>
+            </>
+          ) : (
+            <>
+              <Share2 className="h-4 w-4 text-amber-300 shrink-0" />
+              <span>দাওয়াত শেয়ার করুন</span>
+            </>
+          )}
         </button>
 
         {/* #6: Clean Guest Mode Toggle for Preview Slider */}

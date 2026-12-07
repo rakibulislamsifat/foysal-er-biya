@@ -293,11 +293,11 @@ export const GarlandHeroStage: React.FC<GarlandHeroStageProps> = ({
           />
         )}
 
-        {/* Clean Date/Status Pill */}
+        {/* Clean Date/Status Pill + Loading Indicator */}
         {!isComplete && (
           <div className="pointer-events-none absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 flex items-center gap-2 rounded-full border border-amber-300/30 bg-[#2B060E]/80 px-3.5 py-1.5 text-xs font-medium text-amber-100 backdrop-blur-md">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-            <span>{statusText}</span>
+            <span>{isReady ? statusText : 'ভিডিও লোড হচ্ছে...'}</span>
           </div>
         )}
 
