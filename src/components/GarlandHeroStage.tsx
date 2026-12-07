@@ -65,7 +65,7 @@ export const GarlandHeroStage: React.FC<GarlandHeroStageProps> = ({
   onPlaybackEnd,
   statusText,
 }) => {
-  const stageRef = useRef<HTMLDivElement>(null);
+  const fullscreenWrapperRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [duration, setDuration] = useState<number>(10.4);
   const [isReady, setIsReady] = useState(false);
@@ -96,7 +96,7 @@ export const GarlandHeroStage: React.FC<GarlandHeroStageProps> = ({
       return;
     }
 
-    const el = stageRef.current;
+    const el = fullscreenWrapperRef.current;
     if (el && typeof el.requestFullscreen === 'function') {
       try {
         await el.requestFullscreen();
@@ -155,15 +155,15 @@ export const GarlandHeroStage: React.FC<GarlandHeroStageProps> = ({
 
   return (
     <section
+      ref={fullscreenWrapperRef}
       aria-label="বিয়ের ইন্টারেক্টিভ স্টেজ"
       className={
         activeFullscreen
-          ? 'fixed inset-0 z-50 flex items-center justify-center bg-[#1B0308]/98 p-2 sm:p-6 backdrop-blur-md'
+          ? 'fixed inset-0 z-50 flex items-center justify-center bg-[#1B0308] p-2 sm:p-6'
           : 'relative w-full max-w-6xl mx-auto px-2 sm:px-4'
       }
     >
       <div
-        ref={stageRef}
         className={`relative overflow-hidden border border-amber-300/35 bg-[#3B0813] shadow-[0_24px_80px_rgba(0,0,0,0.65)] aspect-[16/9] ${
           activeFullscreen
             ? 'w-full max-w-[177.78vh] max-h-full rounded-xl sm:rounded-3xl'
