@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
+import { Volume2, VolumeX } from 'lucide-react';
 import { CountdownTimer } from './components/CountdownTimer';
 import { GarlandHeroStage } from './components/GarlandHeroStage';
 import { ProgressPreviewControls } from './components/ProgressPreviewControls';
@@ -9,6 +10,7 @@ import {
   getPreviewDetails,
   videoProgressToSlider,
 } from './utils/countdown';
+import { getMelodyForDay, weddingMelodyPlayer } from './utils/weddingAudio';
 
 const FLOWER_EMOJIS = ['🌸', '🌺', '🌼', '🌹', '🌷', '🪷'];
 const DUA_COUNT_KEY = 'foysal-wedding-dua-count-v1';
@@ -97,8 +99,23 @@ export const App: React.FC = () => {
   const [previewSlider, setPreviewSlider] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [duaCount, setDuaCount] = useState<number>(loadFallbackDuaCount);
+  const [isMusicOn, setIsMusicOn] = useState(false);
 
   const hasCelebratedRef = useRef(false);
+
+  // Play daily soft instrumental melody ONLY in Live mode (automatically stops in Preview mode)
+  useEffect(() => {
+    if (isMusicOn && !isPreviewMode) {
+      weddingMelodyPlayer.start(countdown.daysRemainingCeil);
+    } else {
+      weddingMelodyPlayer.stop();
+    }
+    return () => {
+      weddingMelodyPlayer.stop();
+    };
+  }, [isMusicOn, isPreviewMode, countdown.daysRemainingCeil]);
+
+  const todayMelody = getMelodyForDay(countdown.daysRemainingCeil);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -209,6 +226,37 @@ export const App: React.FC = () => {
   return (
     <main className="relative min-h-screen w-full overflow-x-hidden bg-[radial-gradient(ellipse_at_top,_#5C0A18_0%,_#3B0813_45%,_#22040A_100%)] text-cream flex flex-col">
       <div className="pointer-events-none fixed inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-600 via-amber-300 to-amber-600 z-50" />
+
+      {/* Floating Daily Instrumental Music Toggle (automatically paused during Preview mode) */}
+      <button
+        type="button"
+        onClick={() => setIsMusicOn((prev) => !prev)}
+        aria-label={isMusicOn ? 'মিউজিক বন্ধ করুন' : 'আজকের মৃদু সুর শুনুন'}
+        title={
+          isPreviewMode
+            ? 'প্রিভিউ মোডে সুর বন্ধ থাকে'
+            : isMusicOn
+            ? `চলছে: ${todayMelody.nameBn}`
+            : `আজকের সুর (${todayMelody.nameBn}) চালু করুন`
+        }
+        className={`fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold shadow-xl backdrop-blur-md transition active:scale-95 cursor-pointer ${
+          isMusicOn && !isPreviewMode
+            ? 'border-amber-300/70 bg-gradient-to-r from-amber-500/90 to-rose-600/90 text-white'
+            : 'border-amber-300/35 bg-[#2B060E]/85 text-amber-200 hover:bg-[#4A0814]'
+        }`}
+      >
+        {isMusicOn && !isPreviewMode ? (
+          <>
+            <Volume2 className="h-4 w-4 animate-pulse shrink-0" />
+            <span>{todayMelody.nameBn}</span>
+          </>
+        ) : (
+          <>
+            <VolumeX className="h-4 w-4 shrink-0" />
+            <span>{isPreviewMode && isMusicOn ? 'প্রিভিউতে বন্ধ' : 'সুর শুনুন'}</span>
+          </>
+        )}
+      </button>
 
       <div className="w-full flex flex-col items-center gap-2 sm:gap-3">
         <CountdownTimer
