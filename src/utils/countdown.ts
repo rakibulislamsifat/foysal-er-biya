@@ -293,6 +293,26 @@ export function getPreviewDetails(
   };
 }
 
+export function videoProgressToSlider(
+  videoProgress: number,
+  nowMs: number = Date.now(),
+): number {
+  const vp = clamp(videoProgress, 0, 1);
+  if (nowMs >= TARGET_MS) {
+    return clamp((vp - 0.25) / 0.75, 0, 1);
+  }
+  const effectiveStartMs = clamp(nowMs, START_MS, TARGET_MS - 1);
+  const startVp = getLiveVideoProgress(effectiveStartMs);
+  if (vp <= 0.25) {
+    const span = Math.max(0.0001, 0.25 - startVp);
+    return clamp((vp - startVp) / span, 0, 1) * PREVIEW_CEREMONY_SPLIT;
+  }
+  return (
+    PREVIEW_CEREMONY_SPLIT +
+    ((vp - 0.25) / 0.75) * (1 - PREVIEW_CEREMONY_SPLIT)
+  );
+}
+
 const DAILY_ISLAMIC_QUOTES = [
   '“তিনিই তোমাদের জন্য তোমাদের মধ্য থেকেই জীবনসঙ্গী সৃষ্টি করেছেন, যাতে তোমরা তাদের কাছে প্রশান্তি পাও।” — সূরা আর-রূম (৩০:২১)',
   '“বিয়ে আমার সুন্নত; যে আমার সুন্নত অনুযায়ী চলে না, সে আমার দলভুক্ত নয়।” — সহীহ বুখারী',

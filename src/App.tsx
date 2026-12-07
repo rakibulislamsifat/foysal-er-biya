@@ -4,22 +4,29 @@ import { CountdownTimer } from './components/CountdownTimer';
 import { GarlandHeroStage } from './components/GarlandHeroStage';
 import { ProgressPreviewControls } from './components/ProgressPreviewControls';
 import { WishesSection } from './components/WishesSection';
-import { getCountdownState, getPreviewDetails } from './utils/countdown';
+import {
+  getCountdownState,
+  getPreviewDetails,
+  videoProgressToSlider,
+} from './utils/countdown';
 
 const FLOWER_EMOJIS = ['🌸', '🌺', '🌼', '🌹', '🌷', '🪷'];
 const DUA_COUNT_KEY = 'foysal-wedding-dua-count-v1';
+const BASE_DUA_OFFSET = 142;
+const COUNTER_NAMESPACE = 'foysal-er-biya-2027';
+const COUNTER_KEY = 'dua';
 
-function loadDuaCount(): number {
+function loadFallbackDuaCount(): number {
   try {
     const raw = localStorage.getItem(DUA_COUNT_KEY);
     if (raw) {
       const n = Number(raw);
-      if (Number.isFinite(n) && n >= 0) return n;
+      if (Number.isFinite(n) && n >= BASE_DUA_OFFSET) return n;
     }
   } catch {
     // ignore storage errors
   }
-  return 142;
+  return BASE_DUA_OFFSET;
 }
 
 function fireWeddingConfetti() {
@@ -89,16 +96,37 @@ export const App: React.FC = () => {
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [previewSlider, setPreviewSlider] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [duaCount, setDuaCount] = useState<number>(loadDuaCount);
+  const [duaCount, setDuaCount] = useState<number>(loadFallbackDuaCount);
 
   const hasCelebratedRef = useRef(false);
-  const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => {
       setNowMs(Date.now());
     }, 1000);
     return () => window.clearInterval(id);
+  }, []);
+
+  // Fetch global shared Dua counter on mount
+  useEffect(() => {
+    let active = true;
+    fetch(`https://abacus.jasoncameron.dev/get/${COUNTER_NAMESPACE}/${COUNTER_KEY}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { value?: number } | null) => {
+        if (active && data && typeof data.value === 'number') {
+          const total = BASE_DUA_OFFSET + data.value;
+          setDuaCount(total);
+          try {
+            localStorage.setItem(DUA_COUNT_KEY, String(total));
+          } catch {
+            // ignore
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   const previewDetails = getPreviewDetails(previewSlider, nowMs);
@@ -124,53 +152,36 @@ export const App: React.FC = () => {
     }
   }, [effectiveVideoProgress]);
 
-  useEffect(() => {
-    if (!isPlaying) {
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-      return;
-    }
+  const handlePlaybackProgress = useCallback(
+    (vp: number) => {
+      setPreviewSlider(videoProgressToSlider(vp, nowMs));
+    },
+    [nowMs],
+  );
 
-    const durationMs = 24000;
-    const startVal = previewSlider >= 0.995 ? 0 : previewSlider;
-    const startTime = performance.now();
-
-    const tick = (now: number) => {
-      const elapsed = now - startTime;
-      const remainingFraction = 1 - startVal;
-      const next = Math.min(1, startVal + (elapsed / durationMs) * remainingFraction);
-      setPreviewSlider(next);
-
-      if (next < 1) {
-        rafRef.current = requestAnimationFrame(tick);
-      } else {
-        setIsPlaying(false);
-        rafRef.current = null;
-      }
-    };
-
-    rafRef.current = requestAnimationFrame(tick);
-    return () => {
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-    };
-  }, [isPlaying]);
+  const handlePlaybackEnd = useCallback(() => {
+    setIsPlaying(false);
+    setPreviewSlider(1);
+  }, []);
 
   const handleSendDua = useCallback(() => {
     fireWeddingConfetti();
-    setDuaCount((prev) => {
-      const next = prev + 1;
-      try {
-        localStorage.setItem(DUA_COUNT_KEY, String(next));
-      } catch {
-        // ignore storage errors
-      }
-      return next;
-    });
+    // Optimistically increment immediately, then sync with global shared counter
+    setDuaCount((prev) => prev + 1);
+    fetch(`https://abacus.jasoncameron.dev/hit/${COUNTER_NAMESPACE}/${COUNTER_KEY}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { value?: number } | null) => {
+        if (data && typeof data.value === 'number') {
+          const total = BASE_DUA_OFFSET + data.value;
+          setDuaCount(total);
+          try {
+            localStorage.setItem(DUA_COUNT_KEY, String(total));
+          } catch {
+            // ignore
+          }
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const handleSliderChange = useCallback((next: number) => {
@@ -210,6 +221,9 @@ export const App: React.FC = () => {
         <GarlandHeroStage
           videoProgress={effectiveVideoProgress}
           isPreviewMode={isPreviewMode}
+          isPlaying={isPlaying}
+          onPlaybackProgress={handlePlaybackProgress}
+          onPlaybackEnd={handlePlaybackEnd}
           statusText={statusText}
         />
 
