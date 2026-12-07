@@ -187,60 +187,46 @@ export const GarlandHeroStage: React.FC<GarlandHeroStageProps> = ({
           )}
         </button>
 
-        {/* Subtle Slow Breathing / Ken Burns Zoom */}
-        <motion.div
-          animate={{ scale: [1, 1.028, 1] }}
-          transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-          className="h-full w-full"
-        >
-          <video
-            ref={videoRef}
-            src="/assets/wedding-journey.mp4"
-            poster="/assets/wedding-poster.jpg"
-            muted
-            playsInline
-            preload="auto"
-            onLoadedMetadata={(e) => {
-              const vid = e.currentTarget;
-              if (vid.duration && Number.isFinite(vid.duration)) {
-                setDuration(vid.duration);
-              }
-              setIsReady(true);
-              if (vid.readyState >= 1) {
-                vid.currentTime = clamp(clamped, 0, 0.998) * (vid.duration || 10.4);
-              }
-            }}
-            onLoadedData={(e) => {
-              const vid = e.currentTarget;
-              const target = clamp(clamped, 0, 0.998) * (vid.duration || 10.4);
-              // Unlock iOS Safari video frame rendering with a silent play->pause
-              if (!isPlaying) {
-                vid
-                  .play()
-                  .then(() => {
-                    vid.pause();
-                    vid.currentTime = target;
-                  })
-                  .catch(() => {
-                    if (!vid.seeking) vid.currentTime = target;
-                  });
-              }
-            }}
-            onTimeUpdate={(e) => {
-              if (!isPlaying) return;
-              const vid = e.currentTarget;
-              const d = vid.duration || duration || 10.4;
-              onPlaybackProgress?.(clamp(vid.currentTime / d, 0, 1));
-            }}
-            onEnded={() => {
-              if (isPlaying) {
-                onPlaybackProgress?.(1);
-                onPlaybackEnd?.();
-              }
-            }}
-            className="h-full w-full object-cover object-center select-none pointer-events-none"
-          />
-        </motion.div>
+        {/* Always-visible crisp poster image underneath so iPhone never shows a blank box */}
+        <img
+          src="/assets/wedding-poster.jpg"
+          alt="ফয়সালের শুভ বিবাহের স্টেজ"
+          className="absolute inset-0 h-full w-full object-cover object-center select-none pointer-events-none"
+        />
+
+        {/* Native Video (never wrapped in CSS transform/scale so iOS WebKit composites it reliably) */}
+        <video
+          ref={videoRef}
+          src="/assets/wedding-journey.mp4"
+          poster="/assets/wedding-poster.jpg"
+          muted
+          playsInline
+          preload="auto"
+          onLoadedMetadata={(e) => {
+            const vid = e.currentTarget;
+            if (vid.duration && Number.isFinite(vid.duration)) {
+              setDuration(vid.duration);
+            }
+            setIsReady(true);
+            const target = clamp(clamped, 0, 0.998) * (vid.duration || 10.4);
+            if (target > 0.05 && vid.readyState >= 1) {
+              vid.currentTime = target;
+            }
+          }}
+          onTimeUpdate={(e) => {
+            if (!isPlaying) return;
+            const vid = e.currentTarget;
+            const d = vid.duration || duration || 10.4;
+            onPlaybackProgress?.(clamp(vid.currentTime / d, 0, 1));
+          }}
+          onEnded={() => {
+            if (isPlaying) {
+              onPlaybackProgress?.(1);
+              onPlaybackEnd?.();
+            }
+          }}
+          className="relative z-0 h-full w-full object-cover object-center select-none pointer-events-none"
+        />
 
         {/* Living Twinkling Fairy-Light Bokeh */}
         <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">

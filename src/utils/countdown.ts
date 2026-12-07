@@ -156,14 +156,15 @@ export function getHijriCalendarDate(ms: number): string {
   return `${toBanglaDigits(day)} ${HIJRI_MONTHS_BN[monthIdx]}, ${toBanglaDigits(year)} হিজরি`;
 }
 
-/** Gregorian (English) date written in Bangla */
+/** Gregorian (English) date written in Bangla (forced Bangla digits for iOS Safari) */
 export function getEnglishDateInBangla(ms: number): string {
-  return new Intl.DateTimeFormat('bn-BD', {
+  const formatted = new Intl.DateTimeFormat('bn-BD', {
     timeZone: 'Asia/Dhaka',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   }).format(new Date(ms));
+  return toBanglaDigits(formatted);
 }
 
 export function formatLiveBstDateTime(nowMs: number): string {
