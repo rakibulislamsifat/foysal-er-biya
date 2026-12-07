@@ -191,8 +191,6 @@ export const DuaCardModal: React.FC<DuaCardModalProps> = ({ wish, onClose }) => 
   const hijriDate = getHijriCalendarDate(nowMs);
   const englishDate = getEnglishDateInBangla(nowMs);
 
-  const shareText = `ফয়সালের শুভ বিবাহ (১৫ জানুয়ারি, ২০২৭) উপলক্ষে আমার দোয়া:\n“${wish.message}”\n— ${wish.name}\n\nআপনার দোয়া কার্ড তৈরি করতে ভিজিট করুন: ${SITE_URL}`;
-
   const handleDownloadCard = async () => {
     const blob = await generateDuaCardPngBlob(wish, banglaDate, hijriDate, englishDate);
     if (!blob) return;
@@ -208,44 +206,55 @@ export const DuaCardModal: React.FC<DuaCardModalProps> = ({ wish, onClose }) => 
     window.setTimeout(() => setDownloaded(false), 2500);
   };
 
+  const shareImageCard = async (fallbackType: 'facebook' | 'whatsapp') => {
+    const blob = await generateDuaCardPngBlob(wish, banglaDate, hijriDate, englishDate);
+    if (!blob) return;
+
+    const file = new File([blob], 'foysal-dua-card.png', { type: 'image/png' });
+
+    // Mobile (99% of users): share ONLY the PNG image file so WhatsApp/Facebook sends it as an image
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: 'ফয়সালের শুভ বিবাহ',
+        });
+        return;
+      } catch {
+        // User cancelled share sheet
+        return;
+      }
+    }
+
+    // Desktop fallback: download the PNG card image + open platform if needed
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `foysal-dua-card-${Date.now()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setDownloaded(true);
+    window.setTimeout(() => setDownloaded(false), 2500);
+
+    if (fallbackType === 'facebook') {
+      const fbUrl = new URL('https://www.facebook.com/sharer/sharer.php');
+      fbUrl.searchParams.set('u', SITE_URL);
+      window.open(fbUrl.toString(), '_blank', 'noopener,noreferrer');
+    }
+  };
+
   const handleShareFacebook = () => {
-    const fbUrl = new URL('https://www.facebook.com/sharer/sharer.php');
-    fbUrl.searchParams.set('u', SITE_URL);
-    fbUrl.searchParams.set('quote', shareText);
-    window.open(fbUrl.toString(), '_blank', 'noopener,noreferrer');
+    void shareImageCard('facebook');
   };
 
   const handleShareWhatsApp = () => {
-    const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    void shareImageCard('whatsapp');
   };
 
-  const handleNativeShareWithImage = async () => {
-    if (!navigator.share) {
-      handleShareWhatsApp();
-      return;
-    }
-    try {
-      const blob = await generateDuaCardPngBlob(wish, banglaDate, hijriDate, englishDate);
-      if (blob) {
-        const file = new File([blob], 'foysal-dua-card.png', { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            title: 'ফয়সালের শুভ বিবাহ — দোয়া কার্ড',
-            text: shareText,
-            files: [file],
-          });
-          return;
-        }
-      }
-      await navigator.share({
-        title: 'ফয়সালের শুভ বিবাহ — দোয়া কার্ড',
-        text: shareText,
-        url: SITE_URL,
-      });
-    } catch {
-      // User cancelled share sheet
-    }
+  const handleNativeShareWithImage = () => {
+    void shareImageCard('whatsapp');
   };
 
   const modalContent = (
