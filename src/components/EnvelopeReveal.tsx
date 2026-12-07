@@ -1,9 +1,49 @@
 import React, { useEffect, useState } from 'react';
+import confetti from 'canvas-confetti';
 import { motion } from 'framer-motion';
 import { Heart, Scissors, Sparkles } from 'lucide-react';
 import { WEDDING_DATE_BN } from '../utils/countdown';
 
 const SESSION_KEY = 'foysal-envelope-revealed-v2';
+
+function fireWelcomePetals() {
+  const colors = ['#FDE047', '#F59E0B', '#FB7185', '#FFFBEB'];
+  const flowerShapes =
+    typeof confetti.shapeFromText === 'function'
+      ? ['🌸', '🌺', '🌼', '🌹'].map((text) =>
+          confetti.shapeFromText({ text, scalar: 1.9 }),
+        )
+      : undefined;
+
+  const burst = (angle: number, x: number) => {
+    if (flowerShapes?.length) {
+      confetti({
+        particleCount: 14,
+        angle,
+        spread: 60,
+        startVelocity: 46,
+        origin: { x, y: 0.65 },
+        shapes: flowerShapes,
+        scalar: 1.8,
+        gravity: 0.85,
+        ticks: 220,
+      });
+    }
+    confetti({
+      particleCount: 22,
+      angle,
+      spread: 65,
+      startVelocity: 44,
+      origin: { x, y: 0.65 },
+      colors,
+      scalar: 0.9,
+      ticks: 200,
+    });
+  };
+
+  burst(55, 0.02);
+  burst(125, 0.98);
+}
 
 /**
  * Grand Ribbon-Cutting & Velvet Curtain Inauguration ("শো-রুম উদ্বোধন" style).
@@ -23,7 +63,10 @@ export const EnvelopeReveal: React.FC = () => {
     if (!visible) return;
 
     const cutTimer = window.setTimeout(() => setPhase('cut'), 520);
-    const openTimer = window.setTimeout(() => setPhase('open'), 980);
+    const openTimer = window.setTimeout(() => {
+      setPhase('open');
+      fireWelcomePetals();
+    }, 980);
     const hideTimer = window.setTimeout(() => {
       setVisible(false);
       try {
