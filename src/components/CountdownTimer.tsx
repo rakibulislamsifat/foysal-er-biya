@@ -28,10 +28,10 @@ const TimeUnitCard: React.FC<TimeUnitCardProps> = ({ value, label }) => {
   const formatted = toBanglaDigits(String(value).padStart(2, '0'));
 
   return (
-    <div className="relative flex flex-col items-center justify-center rounded-2xl border border-amber-300/40 bg-gradient-to-b from-[#4B0B19]/85 to-[#2D050D]/90 px-3.5 py-3 sm:px-6 sm:py-4 shadow-[0_10px_32px_rgba(0,0,0,0.45)] backdrop-blur-md min-w-[74px] sm:min-w-[104px] overflow-hidden">
+    <div className="relative flex flex-col items-center justify-center rounded-xl sm:rounded-2xl border border-amber-300/40 bg-gradient-to-b from-[#4B0B19]/85 to-[#2D050D]/90 px-2 py-2.5 sm:px-6 sm:py-4 shadow-[0_10px_32px_rgba(0,0,0,0.45)] backdrop-blur-md w-full sm:min-w-[104px] overflow-hidden">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-amber-300/80 to-transparent" />
 
-      <div className="relative h-11 sm:h-14 w-full flex items-center justify-center overflow-hidden">
+      <div className="relative h-10 sm:h-14 w-full flex items-center justify-center overflow-hidden">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={formatted}
@@ -40,14 +40,14 @@ const TimeUnitCard: React.FC<TimeUnitCardProps> = ({ value, label }) => {
             exit={{ y: -16, opacity: 0 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             style={{ fontFamily: 'var(--font-digits)' }}
-            className="text-3xl sm:text-5xl font-bold leading-none tracking-wide text-[#FFF8EA] drop-shadow-[0_2px_10px_rgba(251,191,36,0.4)]"
+            className="text-[26px] sm:text-5xl font-bold leading-none tracking-wide text-[#FFF8EA] drop-shadow-[0_2px_10px_rgba(251,191,36,0.4)]"
           >
             {formatted}
           </motion.span>
         </AnimatePresence>
       </div>
 
-      <span className="mt-1 text-xs sm:text-sm font-semibold text-amber-300/95">
+      <span className="mt-1 text-[11px] sm:text-sm font-semibold text-amber-300/95">
         {label}
       </span>
     </div>
@@ -76,16 +76,16 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
   const dailyQuote = getDailyWeddingQuote(displayDaysRemaining, showWeddingDayBanner);
 
   return (
-    <header className="w-full max-w-4xl mx-auto flex flex-col items-center text-center px-3 pt-4 pb-3 sm:pt-6 sm:pb-4">
-      {/* Top 3-Calendar Strip: Bangla, Arabic (Hijri), English — all in Bangla */}
-      <div className="mb-3 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs">
-        <span className="rounded-full border border-amber-300/25 bg-[#3B0813]/75 px-3 py-1 text-amber-100/95 backdrop-blur-md">
+    <header className="w-full max-w-4xl mx-auto flex flex-col items-center text-center px-3 pt-3 pb-2 sm:pt-6 sm:pb-4">
+      {/* Top 3-Calendar Strip: Bangla, Arabic (Hijri), English — compact on mobile */}
+      <div className="mb-2.5 flex flex-wrap items-center justify-center gap-1 sm:gap-2 text-[10px] sm:text-xs">
+        <span className="rounded-full border border-amber-300/25 bg-[#3B0813]/75 px-2.5 py-0.5 sm:px-3 sm:py-1 text-amber-100/95 backdrop-blur-md">
           <strong className="text-amber-300 font-semibold">বাংলা:</strong> {banglaDate}
         </span>
-        <span className="rounded-full border border-amber-300/25 bg-[#3B0813]/75 px-3 py-1 text-amber-100/95 backdrop-blur-md">
+        <span className="rounded-full border border-amber-300/25 bg-[#3B0813]/75 px-2.5 py-0.5 sm:px-3 sm:py-1 text-amber-100/95 backdrop-blur-md">
           <strong className="text-amber-300 font-semibold">আরবি:</strong> {hijriDate}
         </span>
-        <span className="rounded-full border border-amber-300/25 bg-[#3B0813]/75 px-3 py-1 text-amber-100/95 backdrop-blur-md">
+        <span className="rounded-full border border-amber-300/25 bg-[#3B0813]/75 px-2.5 py-0.5 sm:px-3 sm:py-1 text-amber-100/95 backdrop-blur-md">
           <strong className="text-amber-300 font-semibold">ইংরেজি:</strong> {englishDate}
         </span>
       </div>
@@ -134,7 +134,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
         <span>এখন: {liveNowFormatted}</span>
       </div>
 
-      <div className="mt-4 sm:mt-5 grid grid-cols-4 gap-2.5 sm:gap-4">
+      <div className="mt-3 sm:mt-5 w-full max-w-sm sm:max-w-lg grid grid-cols-4 gap-2 sm:gap-4">
         <TimeUnitCard value={isPreviewMode ? displayDaysRemaining : countdown.days} label="দিন" />
         <TimeUnitCard value={isPreviewMode ? 0 : countdown.hours} label="ঘণ্টা" />
         <TimeUnitCard value={isPreviewMode ? 0 : countdown.minutes} label="মিনিট" />

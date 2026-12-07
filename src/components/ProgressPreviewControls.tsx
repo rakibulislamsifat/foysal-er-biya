@@ -133,17 +133,17 @@ export const ProgressPreviewControls: React.FC<ProgressPreviewControlsProps> = (
       aria-label="অতিথি অ্যাকশন ও বিয়ের প্রিভিউ কন্ট্রোল"
       className="w-full max-w-4xl mx-auto px-3 sm:px-4 mt-4"
     >
-      {/* Clean Guest Action Bar */}
-      <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-        {/* #2: Send Dua & Shower Flowers Button + Counter */}
+      {/* Mobile-First Thumb-Friendly Action Bar */}
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 sm:gap-3">
+        {/* #2: Primary Hero CTA — Full width on mobile */}
         <button
           type="button"
           onClick={onSendDua}
-          className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-rose-600 via-rose-500 to-amber-500 hover:from-rose-500 hover:to-amber-400 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-rose-600/30 transition active:scale-95 cursor-pointer"
+          className="col-span-2 sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-600 via-rose-500 to-amber-500 hover:from-rose-500 hover:to-amber-400 px-5 py-3 sm:py-2.5 text-sm font-bold text-white shadow-lg shadow-rose-600/30 transition active:scale-95 cursor-pointer touch-manipulation"
         >
           <Flower2 className="h-4 w-4 shrink-0" />
           <span>দোয়া ও ফুল ছিটিয়ে দিন</span>
-          <span className="rounded-full bg-black/25 px-2 py-0.5 text-[11px] font-semibold">
+          <span className="rounded-full bg-black/25 px-2.5 py-0.5 text-xs font-semibold">
             {toBanglaDigits(duaCount)}
           </span>
         </button>
@@ -152,27 +152,27 @@ export const ProgressPreviewControls: React.FC<ProgressPreviewControlsProps> = (
         <button
           type="button"
           onClick={openDeviceCalendarReminder}
-          className="inline-flex items-center gap-2 rounded-2xl border border-amber-300/35 bg-[#3B0813]/85 hover:bg-[#4F0C1B] px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-100 shadow-md backdrop-blur-md transition active:scale-95 cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-2xl border border-amber-300/35 bg-[#3B0813]/85 hover:bg-[#4F0C1B] px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-100 shadow-md backdrop-blur-md transition active:scale-95 cursor-pointer touch-manipulation"
         >
           <CalendarPlus className="h-4 w-4 text-amber-300 shrink-0" />
-          <span>রিমাইন্ডার সেট করুন</span>
+          <span>রিমাইন্ডার</span>
         </button>
 
         {/* Share Invitation Button */}
         <button
           type="button"
           onClick={handleShareInvitation}
-          className="inline-flex items-center gap-2 rounded-2xl border border-amber-300/35 bg-[#3B0813]/85 hover:bg-[#4F0C1B] px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-100 shadow-md backdrop-blur-md transition active:scale-95 cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-2xl border border-amber-300/35 bg-[#3B0813]/85 hover:bg-[#4F0C1B] px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-100 shadow-md backdrop-blur-md transition active:scale-95 cursor-pointer touch-manipulation"
         >
           {copiedShare ? (
             <>
               <Check className="h-4 w-4 text-emerald-400 shrink-0" />
-              <span>লিঙ্ক কপি হয়েছে!</span>
+              <span>কপি হয়েছে!</span>
             </>
           ) : (
             <>
               <Share2 className="h-4 w-4 text-amber-300 shrink-0" />
-              <span>দাওয়াত শেয়ার করুন</span>
+              <span>শেয়ার করুন</span>
             </>
           )}
         </button>
@@ -182,7 +182,7 @@ export const ProgressPreviewControls: React.FC<ProgressPreviewControlsProps> = (
           type="button"
           onClick={() => setIsPreviewOpen((prev) => !prev)}
           aria-expanded={isPreviewOpen}
-          className="inline-flex items-center gap-1.5 rounded-2xl border border-amber-300/25 bg-[#2B060E]/75 hover:bg-[#3B0813] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-amber-200/90 backdrop-blur-md transition cursor-pointer"
+          className="col-span-2 sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-2xl border border-amber-300/25 bg-[#2B060E]/75 hover:bg-[#3B0813] px-4 py-2.5 text-xs sm:text-sm font-medium text-amber-200/90 backdrop-blur-md transition cursor-pointer touch-manipulation"
         >
           <Sparkles className="h-3.5 w-3.5 text-amber-400 shrink-0" />
           <span>অনুষ্ঠানের প্রিভিউ দেখুন</span>

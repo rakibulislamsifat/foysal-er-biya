@@ -232,7 +232,7 @@ export const WishesSection: React.FC<WishesSectionProps> = ({ onWishPosted }) =>
           </p>
         </div>
 
-        {/* Wish Form */}
+        {/* Wish Form — 16px on mobile prevents iOS Safari auto-zoom */}
         <form onSubmit={handleSubmit} className="mt-5 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
           <input
             type="text"
@@ -241,7 +241,7 @@ export const WishesSection: React.FC<WishesSectionProps> = ({ onWishPosted }) =>
             placeholder="আপনার নাম"
             maxLength={50}
             required
-            className="sm:col-span-4 rounded-xl border border-amber-300/25 bg-[#2B060E]/80 px-3.5 py-2.5 text-sm text-cream placeholder:text-amber-100/45 focus:border-amber-400 focus:outline-none"
+            className="sm:col-span-4 rounded-xl border border-amber-300/25 bg-[#2B060E]/80 px-3.5 py-3 text-base sm:text-sm text-cream placeholder:text-amber-100/45 focus:border-amber-400 focus:outline-none"
           />
           <input
             type="text"
@@ -250,11 +250,11 @@ export const WishesSection: React.FC<WishesSectionProps> = ({ onWishPosted }) =>
             placeholder="দোয়া বা শুভেচ্ছাবার্তা লিখুন..."
             maxLength={180}
             required
-            className="sm:col-span-6 rounded-xl border border-amber-300/25 bg-[#2B060E]/80 px-3.5 py-2.5 text-sm text-cream placeholder:text-amber-100/45 focus:border-amber-400 focus:outline-none"
+            className="sm:col-span-6 rounded-xl border border-amber-300/25 bg-[#2B060E]/80 px-3.5 py-3 text-base sm:text-sm text-cream placeholder:text-amber-100/45 focus:border-amber-400 focus:outline-none"
           />
           <button
             type="submit"
-            className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 px-4 py-2.5 text-sm font-semibold text-[#2B060E] shadow-md transition active:scale-95 cursor-pointer"
+            className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 px-4 py-3 text-sm font-semibold text-[#2B060E] shadow-md transition active:scale-95 cursor-pointer touch-manipulation"
           >
             <Send className="h-3.5 w-3.5" />
             <span>পাঠান</span>
