@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Heart, Send, MessageCircleHeart } from 'lucide-react';
 import { formatShortBanglaDate } from '../utils/countdown';
 import { RoyalCornerOrnaments } from './RoyalCornerOrnaments';
+import { DuaCardModal } from './DuaCardModal';
 
 export interface WishItem {
   id: string;
@@ -166,6 +167,7 @@ export const WishesSection: React.FC<WishesSectionProps> = ({ onWishPosted }) =>
   );
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
+  const [createdWishCard, setCreatedWishCard] = useState<WishItem | null>(null);
 
   // Pick a random next wish (different from current) every 4.2s
   useEffect(() => {
@@ -206,6 +208,7 @@ export const WishesSection: React.FC<WishesSectionProps> = ({ onWishPosted }) =>
 
     setName('');
     setMessage('');
+    setCreatedWishCard(newWish);
     onWishPosted();
   };
 
@@ -213,7 +216,7 @@ export const WishesSection: React.FC<WishesSectionProps> = ({ onWishPosted }) =>
 
   return (
     <section
-      aria-label="মেহমানদের দোয়া ও শুভেচ্ছা বোর্ড"
+      aria-label="মেহমানদের শুভেচ্ছা ও দোয়া কার্ড"
       className="w-full max-w-4xl mx-auto px-3 sm:px-4 mt-8 pb-6"
     >
       <div className="relative overflow-hidden rounded-3xl border border-amber-300/30 bg-[#3B0813]/70 p-5 sm:p-8 shadow-[0_16px_50px_rgba(0,0,0,0.45)] backdrop-blur-md">
@@ -222,13 +225,13 @@ export const WishesSection: React.FC<WishesSectionProps> = ({ onWishPosted }) =>
         <div className="flex flex-col items-center text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-3.5 py-1 text-xs font-semibold text-amber-200">
             <MessageCircleHeart className="h-3.5 w-3.5 text-rose-400" />
-            <span>শুভেচ্ছা ও দোয়া বোর্ড</span>
+            <span>শুভেচ্ছা ও দোয়া কার্ড</span>
           </div>
           <h2 className="mt-2.5 font-display text-xl sm:text-2xl font-bold text-[#FFF7E6]">
-            ফয়সালের জন্য আপনার দোয়া ও শুভেচ্ছা লিখুন
+            ফয়সালের জন্য আপনার দোয়া কার্ড তৈরি করুন
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-amber-100/75">
-            আপনার সুন্দর একটি দোয়া বা শুভেচ্ছাবার্তা এখানে যুক্ত করুন
+            আপনার নাম ও দোয়া লিখলেই একটি সুন্দর বিয়ের দোয়া কার্ড তৈরি হবে—যা Facebook ও WhatsApp-এ শেয়ার করতে পারবেন
           </p>
         </div>
 
@@ -257,7 +260,7 @@ export const WishesSection: React.FC<WishesSectionProps> = ({ onWishPosted }) =>
             className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 px-4 py-3 text-sm font-semibold text-[#2B060E] shadow-md transition active:scale-95 cursor-pointer touch-manipulation"
           >
             <Send className="h-3.5 w-3.5" />
-            <span>পাঠান</span>
+            <span>কার্ড তৈরি</span>
           </button>
         </form>
 
@@ -281,13 +284,25 @@ export const WishesSection: React.FC<WishesSectionProps> = ({ onWishPosted }) =>
                     <Heart className="h-3.5 w-3.5 text-rose-400 fill-rose-400" />
                     {currentWish.name}
                   </span>
-                  <span>{currentWish.dateLabel}</span>
+                  <button
+                    type="button"
+                    onClick={() => setCreatedWishCard(currentWish)}
+                    className="rounded-full border border-amber-300/30 bg-amber-400/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-200 hover:bg-amber-400/20 transition cursor-pointer"
+                  >
+                    কার্ড দেখুন
+                  </button>
                 </div>
               </motion.article>
             </AnimatePresence>
           </div>
         </div>
       </div>
+
+      {/* Royal Wedding Dua Card Popup */}
+      <DuaCardModal
+        wish={createdWishCard}
+        onClose={() => setCreatedWishCard(null)}
+      />
     </section>
   );
 };
