@@ -1,7 +1,3 @@
-export const config = {
-  runtime: 'edge',
-};
-
 function escapeHtml(str: string): string {
   return str
     .replace(/&/g, '&amp;')
@@ -11,7 +7,7 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
-export default function handler(req: Request) {
+export function GET(req: Request) {
   const url = new URL(req.url);
   const name = (url.searchParams.get('name') || 'শুভাকাঙ্ক্ষী').slice(0, 50);
   const msg = (
