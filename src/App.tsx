@@ -1,5 +1,6 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
+import { Analytics } from '@vercel/analytics/react';
 import { CountdownTimer } from './components/CountdownTimer';
 import { GarlandHeroStage } from './components/GarlandHeroStage';
 import { ProgressPreviewControls } from './components/ProgressPreviewControls';
@@ -343,6 +344,7 @@ export const App: React.FC = () => {
           {WEDDING_FULL_DATE_BN}
         </p>
       </footer>
+      <Analytics />
     </main>
   );
 };
