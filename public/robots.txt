@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://foysal-er-biya.vercel.app/sitemap.xml
