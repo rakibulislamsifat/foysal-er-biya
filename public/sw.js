@@ -1,4 +1,4 @@
-const CACHE_NAME = 'foysal-app-shell-v6';
+const CACHE_NAME = 'foysal-app-shell-v7';
 const PRECACHE_URLS = [
   '/',
   '/index.html',

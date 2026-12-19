@@ -1,5 +1,4 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import confetti from 'canvas-confetti';
 import { Analytics } from '@vercel/analytics/react';
 import { CountdownTimer } from './components/CountdownTimer';
 import { GarlandHeroStage } from './components/GarlandHeroStage';
@@ -12,12 +11,12 @@ import {
   WEDDING_DATE_BN,
   WEDDING_FULL_DATE_BN,
 } from './utils/countdown';
+import { fireWeddingPetals } from './utils/weddingPetals';
 
 const WishesSection = React.lazy(() =>
   import('./components/WishesSection').then((m) => ({ default: m.WishesSection })),
 );
 
-const FLOWER_EMOJIS = ['🌸', '🌺', '🌼', '🌹', '🌷', '🪷'];
 const DUA_COUNT_KEY = 'foysal-wedding-dua-count-v1';
 const BASE_DUA_OFFSET = 142;
 const COUNTER_NAMESPACE = 'foysal-er-biya-2027';
@@ -34,113 +33,6 @@ function loadFallbackDuaCount(): number {
     // ignore storage errors
   }
   return BASE_DUA_OFFSET;
-}
-
-const CONFETTI_COLORS = ['#FDE047', '#F59E0B', '#FB7185', '#E11D48', '#FFFBEB'];
-
-let cachedFlowerShapes: ReturnType<typeof confetti.shapeFromText>[] | null = null;
-function getFlowerShapes() {
-  if (cachedFlowerShapes) return cachedFlowerShapes;
-  if (typeof confetti.shapeFromText === 'function') {
-    cachedFlowerShapes = FLOWER_EMOJIS.map((text) =>
-      confetti.shapeFromText({ text, scalar: 2.0 }),
-    );
-  }
-  return cachedFlowerShapes;
-}
-
-function fireWeddingConfetti() {
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-  const flowerShapes = getFlowerShapes();
-
-  const fireSideArc = (particleCount: number, spread: number, velocity: number) => {
-    const yOrigin = isMobile ? 0.62 : 0.72;
-    if (flowerShapes && flowerShapes.length > 0) {
-      confetti({
-        particleCount: Math.round(particleCount * 0.6),
-        angle: isMobile ? 62 : 52,
-        spread,
-        startVelocity: velocity,
-        origin: { x: 0.02, y: yOrigin },
-        shapes: flowerShapes,
-        scalar: isMobile ? 1.85 : 2.15,
-        gravity: 0.8,
-        drift: 0.3,
-        ticks: 260,
-      });
-      confetti({
-        particleCount: Math.round(particleCount * 0.6),
-        angle: isMobile ? 118 : 128,
-        spread,
-        startVelocity: velocity,
-        origin: { x: 0.98, y: yOrigin },
-        shapes: flowerShapes,
-        scalar: isMobile ? 1.85 : 2.15,
-        gravity: 0.8,
-        drift: -0.3,
-        ticks: 260,
-      });
-    }
-
-    confetti({
-      particleCount,
-      angle: isMobile ? 65 : 58,
-      spread: spread + 8,
-      startVelocity: velocity - 4,
-      origin: { x: 0.02, y: yOrigin + 0.02 },
-      colors: CONFETTI_COLORS,
-      scalar: isMobile ? 0.85 : 1.0,
-      gravity: 0.85,
-      ticks: 240,
-    });
-    confetti({
-      particleCount,
-      angle: isMobile ? 115 : 122,
-      spread: spread + 8,
-      startVelocity: velocity - 4,
-      origin: { x: 0.98, y: yOrigin + 0.02 },
-      colors: CONFETTI_COLORS,
-      scalar: isMobile ? 0.85 : 1.0,
-      gravity: 0.85,
-      ticks: 240,
-    });
-  };
-
-  // Wave 1: Mobile-tuned dual side arcs
-  fireSideArc(isMobile ? 24 : 38, isMobile ? 54 : 68, isMobile ? 38 : 56);
-
-  // Wave 2: Gentle top-down cascading flower & sparkle shower
-  window.setTimeout(() => {
-    if (flowerShapes && flowerShapes.length > 0) {
-      confetti({
-        particleCount: isMobile ? 16 : 26,
-        angle: 270,
-        spread: isMobile ? 75 : 110,
-        startVelocity: isMobile ? 14 : 20,
-        origin: { x: 0.5, y: -0.05 },
-        shapes: flowerShapes,
-        scalar: isMobile ? 1.8 : 2.1,
-        gravity: 0.62,
-        ticks: 300,
-      });
-    }
-    confetti({
-      particleCount: isMobile ? 22 : 34,
-      angle: 270,
-      spread: isMobile ? 85 : 120,
-      startVelocity: isMobile ? 12 : 18,
-      origin: { x: 0.5, y: -0.05 },
-      colors: CONFETTI_COLORS,
-      scalar: 0.9,
-      gravity: 0.65,
-      ticks: 280,
-    });
-  }, 240);
-
-  // Wave 3: Final golden shimmer accent
-  window.setTimeout(() => {
-    fireSideArc(isMobile ? 20 : 32, isMobile ? 60 : 76, isMobile ? 35 : 52);
-  }, 540);
 }
 
 export const App: React.FC = () => {
@@ -230,7 +122,7 @@ export const App: React.FC = () => {
     if (effectiveVideoProgress >= 0.995) {
       if (!hasCelebratedRef.current) {
         hasCelebratedRef.current = true;
-        fireWeddingConfetti();
+        fireWeddingPetals();
       }
     } else {
       hasCelebratedRef.current = false;
@@ -254,7 +146,7 @@ export const App: React.FC = () => {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       navigator.vibrate(30);
     }
-    fireWeddingConfetti();
+    fireWeddingPetals();
     // Optimistically increment immediately, then sync with global shared counter
     setDuaCount((prev) => prev + 1);
     fetch(`https://abacus.jasoncameron.dev/hit/${COUNTER_NAMESPACE}/${COUNTER_KEY}`)

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="base" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#d8bd8c"/>
+      <stop offset="24%" stop-color="#f4e6c9"/>
+      <stop offset="60%" stop-color="#fdf8ea"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#b9a98f" stop-opacity="0.38"/>
+      <stop offset="48%" stop-color="#e3d6bd" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vein" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#a48344"/>
+      <stop offset="100%" stop-color="#d9c49a"/>
+    </linearGradient>
+    <clipPath id="clip">
+      <path d="M59 108C49 99 40 84 37 67 33 48 41 28 55 18 58 15 61 15 64 18 78 30 86 50 82 68 78 86 68 100 59 108Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <path d="M59 108C49 99 40 84 37 67 33 48 41 28 55 18 58 15 61 15 64 18 78 30 86 50 82 68 78 86 68 100 59 108Z" fill="url(#base)"/>
+    <path d="M59 108C49 99 40 84 37 67 33 48 41 28 55 18 58 15 61 15 64 18 78 30 86 50 82 68 78 86 68 100 59 108Z" fill="url(#side)"/>
+    <path d="M59 103C59 78 60 48 61 21" fill="none" stroke="#b39559" stroke-width="1.4" stroke-linecap="round" opacity="0.42"/>
+    <g fill="none" stroke="url(#vein)" stroke-linecap="round" opacity="0.38">
+      <path d="M59 102C54 82 48 60 45 42" stroke-width="1"/>
+      <path d="M59 102C57 78 55 54 54 32" stroke-width="0.9"/>
+      <path d="M59 102C61 78 63 54 65 30" stroke-width="0.9"/>
+      <path d="M59 102C63 82 69 62 75 46" stroke-width="1"/>
+      <path d="M59 102C65 86 71 70 77 58" stroke-width="0.8"/>
+    </g>
+    <path d="M63 99C65 78 68 58 72 41 77 51 79 61 77 70 74 84 67 97 62 104Z" fill="#ffffff" opacity="0.42"/>
+    <ellipse cx="69" cy="48" rx="6" ry="15" fill="#ffffff" opacity="0.34" transform="rotate(18 69 48)"/>
+  </g>
+  <path d="M59 108C49 99 40 84 37 67 33 48 41 28 55 18 58 15 61 15 64 18 78 30 86 50 82 68 78 86 68 100 59 108Z" fill="none" stroke="#fffdf6" stroke-opacity="0.6" stroke-width="1.1"/>
+</svg>

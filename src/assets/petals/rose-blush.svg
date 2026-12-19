@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="base" x1="42%" y1="100%" x2="58%" y2="0%">
+      <stop offset="0%" stop-color="#9f2c4e"/>
+      <stop offset="36%" stop-color="#d56784"/>
+      <stop offset="72%" stop-color="#efa2b6"/>
+      <stop offset="100%" stop-color="#fbd2dc"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="38%" cy="32%" r="55%">
+      <stop offset="0%" stop-color="#fff2f5" stop-opacity="0.68"/>
+      <stop offset="60%" stop-color="#ffd0db" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#ffd0db" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="curl" x1="100%" y1="50%" x2="20%" y2="50%">
+      <stop offset="0%" stop-color="#6b1230" stop-opacity="0.4"/>
+      <stop offset="45%" stop-color="#6b1230" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#6b1230" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vein" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#7b1c38"/>
+      <stop offset="100%" stop-color="#c05a76"/>
+    </linearGradient>
+    <clipPath id="clip">
+      <path d="M54 108C38 104 23 91 16 73 9 55 12 35 26 24 36 16 48 15 56 21 61 24 65 27 70 25 78 22 86 19 92 24 102 32 105 48 99 65 91 86 73 102 54 108Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <path d="M54 108C38 104 23 91 16 73 9 55 12 35 26 24 36 16 48 15 56 21 61 24 65 27 70 25 78 22 86 19 92 24 102 32 105 48 99 65 91 86 73 102 54 108Z" fill="url(#base)"/>
+    <path d="M58 28C65 52 69 79 71 102 83 92 94 78 98 64 102 48 96 32 84 24 72 22 63 26 58 28Z" fill="url(#curl)"/>
+    <path d="M54 108C38 104 23 91 16 73 9 55 12 35 26 24 36 16 48 15 56 21 61 24 65 27 70 25 78 22 86 19 92 24 102 32 105 48 99 65 91 86 73 102 54 108Z" fill="url(#glow)"/>
+    <g fill="none" stroke="url(#vein)" stroke-linecap="round" opacity="0.32">
+      <path d="M55 100C50 82 39 63 28 48" stroke-width="1.1"/>
+      <path d="M55 100C51 79 44 56 38 34" stroke-width="1.2"/>
+      <path d="M55 100C54 77 51 54 50 32" stroke-width="1.1"/>
+      <path d="M56 100C58 77 60 54 62 34" stroke-width="1.2"/>
+      <path d="M59 100C63 79 69 57 75 36" stroke-width="1.1"/>
+      <path d="M58 100C66 81 75 62 84 45" stroke-width="1.1"/>
+    </g>
+    <g fill="none" stroke="#fff5f7" stroke-linecap="round" opacity="0.26">
+      <path d="M52 97C47 80 37 62 26 48" stroke-width="0.8"/>
+      <path d="M53 95C50 76 45 55 42 35" stroke-width="0.8"/>
+      <path d="M56 96C60 76 65 55 70 35" stroke-width="0.8"/>
+    </g>
+    <ellipse cx="36" cy="45" rx="14" ry="10" fill="#fff5f7" opacity="0.22" transform="rotate(-32 36 45)"/>
+  </g>
+  <path d="M54 108C38 104 23 91 16 73 9 55 12 35 26 24 36 16 48 15 56 21 61 24 65 27 70 25 78 22 86 19 92 24 102 32 105 48 99 65 91 86 73 102 54 108Z" fill="none" stroke="#fff0f4" stroke-opacity="0.45" stroke-width="1.2"/>
+</svg>
